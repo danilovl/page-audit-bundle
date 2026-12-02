@@ -1,0 +1,7 @@
+app:
+  resource: '../src/Controller/'
+  type: attribute
+
+page_audit:
+  resource: '@PageAuditBundle/config/routes.yaml'
+  prefix: /page-audit

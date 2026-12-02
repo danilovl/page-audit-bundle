@@ -1,0 +1,47 @@
+<div class="pa-run-facts">
+    <section class="pa-run-facts__group">
+        <h3 class="pa-run-facts__title">{{ 'page_audit.facts.result' | trans }}</h3>
+        <dl class="pa-run-facts__list">
+            <dt>{{ 'page_audit.status_label' | trans }}</dt>
+            <dd><span class="pa-status"><i class="pa-dot pa-dot--{{ run.status.tone }}" data-page-audit-dot></i><span data-page-audit-field="statusLabel">{{ run.status.transKey | trans }}</span></span></dd>
+            <dt>{{ 'page_audit.processed' | trans }}</dt>
+            <dd title="{{ 'page_audit.processed_help' | trans }}" data-page-audit-field="processedText">{{ run.doneCount }} / {{ run.totalCount }}</dd>
+            <dt>{{ 'page_audit.duration' | trans }}</dt>
+            <dd data-page-audit-field="durationText">{{ run.durationSeconds is null ? '—' : run.durationSeconds ~ ' s' }}</dd>
+            {% if run.waiting %}
+                <dt>{{ 'page_audit.queue' | trans }}</dt>
+                <dd>{{ 'page_audit.waiting_previous' | trans }}</dd>
+            {% endif %}
+        </dl>
+    </section>
+    <section class="pa-run-facts__group">
+        <h3 class="pa-run-facts__title">{{ 'page_audit.facts.launch' | trans }}</h3>
+        <dl class="pa-run-facts__list">
+            <dt>{{ 'page_audit.user' | trans }}</dt>
+            <dd>{{ run.username ?: '—' }}{% if run.role %} <span class="pa-muted">· {{ run.role }}</span>{% endif %}</dd>
+            <dt>{{ 'page_audit.base_url' | trans }}</dt>
+            <dd class="pa-url">{{ run.baseUrl }}</dd>
+            <dt>{{ 'page_audit.environment_short' | trans }}</dt>
+            <dd>{{ run.environment }}</dd>
+            <dt>{{ 'page_audit.concurrency' | trans }}</dt>
+            <dd>{{ run.concurrency }}</dd>
+            <dt>{{ 'page_audit.driver_label' | trans }}</dt>
+            <dd>{{ run.driver.transKey | trans({'%transport%': run.transport ?? ''}) }}</dd>
+        </dl>
+    </section>
+    <section class="pa-run-facts__group">
+        <h3 class="pa-run-facts__title">{{ 'page_audit.facts.data' | trans }}</h3>
+        <dl class="pa-run-facts__list">
+            {% if run.sandboxDatabase %}
+                <dt>{{ 'page_audit.database' | trans }}</dt>
+                <dd class="pa-url">{% if run.isDatabaseCopied %}{{ run.sourceDatabase }} → {% endif %}{{ run.sandboxDatabase }}{% if not run.isDatabaseCopied %} <span class="pa-muted">· {{ 'page_audit.mode_existing_short' | trans }}</span>{% endif %}</dd>
+            {% endif %}
+            <dt>{{ 'page_audit.isolation_summary' | trans }}</dt>
+            <dd>{{ ('page_audit.isolation_choice.' ~ run.isolationMode) | trans }}{% if run.profile %} · {{ run.profile }}{% endif %}{% for change in run.isolationChanges %} · {{ change }}{% endfor %}</dd>
+            {% for note in run.isolationNotes %}
+                <dt>{{ 'page_audit.isolation_title' | trans }}</dt>
+                <dd class="pa-url">{{ note }}</dd>
+            {% endfor %}
+        </dl>
+    </section>
+</div>

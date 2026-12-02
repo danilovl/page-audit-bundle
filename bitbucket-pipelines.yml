@@ -1,0 +1,12 @@
+image: php:8.5-alpine
+
+pipelines:
+  default:
+    - step:
+        name: phpunit
+        script:
+          - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+          - composer install
+          - composer cs-fixer-check
+          - composer phpstan
+          - composer tests

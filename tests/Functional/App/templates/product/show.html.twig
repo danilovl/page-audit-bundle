@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<h1>{{ product.name }}</h1>
+<a href="{{ path('product_edit', {'id': product.id}) }}">Edit</a>
+<form method="post" action="{{ path('product_delete', {'id': product.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+    <button type="submit">Delete</button>
+</form>
+{% endblock %}

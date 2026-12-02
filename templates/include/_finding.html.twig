@@ -1,0 +1,43 @@
+{% import _self as findingMacros %}
+{% set pagesUrl = path('page_audit_show', {'id': run.id, 'issue': finding.kind.issueType.value}) ~ '#pages' %}
+<li class="pa-finding pa-finding--{{ finding.grade.tone }}">
+    <div class="pa-finding__scale">
+        {% if finding.kind.value == 'repeated_query' %}
+            <b>×{{ finding.maxValue | number_format(0, '.', ' ') }}</b>
+            {{ findingMacros.pages(finding, pagesUrl, 'page_audit.finding_pages') }}
+        {% elseif finding.kind.value == 'slow_query' %}
+            <b>{{ finding.maxValue | page_audit_ms }}</b>
+            {{ findingMacros.pages(finding, pagesUrl, 'page_audit.finding_pages') }}
+        {% elseif finding.kind.value == 'write_on_read' %}
+            <b>{{ finding.totalValue | number_format(0, '.', ' ') }}</b>
+            {{ findingMacros.pages(finding, pagesUrl, 'page_audit.finding_pages') }}
+        {% else %}
+            <b>{{ findingMacros.pages(finding, pagesUrl, 'page_audit.finding_requests') }}</b>
+        {% endif %}
+    </div>
+    <div class="pa-finding__body">
+        <div class="pa-finding__head">
+            <span class="pa-finding__kind">{{ finding.kind.transKey | trans }}</span>
+            <span class="pa-finding__title">{{ finding.title }}</span>
+        </div>
+        {% if finding.detail %}
+            {% if finding.kind.sql %}
+                <div class="pa-finding__detail pa-sql"><div class="pa-clamp" data-page-audit-clamp data-page-audit-more="{{ 'page_audit.show_more' | trans }}">{{ finding.detail | page_audit_sql }}</div></div>
+            {% else %}
+                <div class="pa-finding__detail">{{ finding.detail }}</div>
+            {% endif %}
+        {% endif %}
+        {% if finding.location %}
+            <div class="pa-finding__location"><code>{{ finding.location }}</code></div>
+        {% endif %}
+        <div class="pa-finding__advice">{{ finding.kind.adviceKey | trans }}</div>
+    </div>
+</li>
+
+{% macro pages(finding, pagesUrl, labelKey) %}
+    {%- if finding.hasIssue -%}
+        <a href="{{ pagesUrl }}">{{ labelKey | trans({'%count%': finding.pageCount}) }}</a>
+    {%- else -%}
+        <span>{{ labelKey | trans({'%count%': finding.pageCount}) }}</span>
+    {%- endif -%}
+{% endmacro %}

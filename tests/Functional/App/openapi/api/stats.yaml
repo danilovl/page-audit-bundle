@@ -1,0 +1,17 @@
+openapi: 3.0.0
+info:
+  title: Stats
+  version: '1.0'
+paths:
+  /api/stats:
+    get:
+      parameters:
+        - name: metric
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [sales, visits]
+      responses:
+        '200':
+          description: OK

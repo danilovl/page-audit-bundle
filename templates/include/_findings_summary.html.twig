@@ -1,0 +1,12 @@
+{% set tone = findings is empty ? 'ok' : (findings | first).grade.tone %}
+<summary class="pa-attention pa-attention--{{ tone }}">
+    <span class="pa-attention__icon" aria-hidden="true">{{ findings is empty ? '✓' : '!' }}</span>
+    <span class="pa-attention__text">
+        <span class="pa-attention__title">{{ 'page_audit.findings' | trans }} <span class="pa-attention__count">{{ findings | length }}</span></span>
+        <span class="pa-attention__hint">{{ 'page_audit.findings_help' | trans }}</span>
+    </span>
+    <span class="pa-attention__toggle">
+        <span class="pa-attention__show">{{ 'page_audit.findings_show' | trans }}</span>
+        <span class="pa-attention__hide">{{ 'page_audit.findings_hide' | trans }}</span>
+    </span>
+</summary>

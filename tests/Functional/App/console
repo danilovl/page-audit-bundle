@@ -1,0 +1,12 @@
+#!/usr/bin/env php
+<?php declare(strict_types=1);
+
+use Danilovl\PageAuditBundle\Tests\App\Kernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+require __DIR__ . '/bootstrap.php';
+
+$kernel = new Kernel(getenv('APP_ENV') ?: 'dev', true);
+$application = new Application($kernel);
+$application->run(new ArgvInput);

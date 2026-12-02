@@ -1,0 +1,64 @@
+framework:
+  secret: page-audit-test-secret
+  test: false
+  http_method_override: false
+  session:
+    handler_id: null
+    save_path: '%kernel.project_dir%/var/sessions'
+  router:
+    utf8: true
+  form: true
+  csrf_protection: true
+  http_client: ~
+  php_errors:
+    log: true
+
+twig:
+  default_path: '%kernel.project_dir%/templates'
+
+doctrine:
+  dbal:
+    url: 'sqlite:///%kernel.project_dir%/var/app.db'
+  orm:
+    mappings:
+      App:
+        type: attribute
+        dir: '%kernel.project_dir%/src/Entity'
+        prefix: 'Danilovl\PageAuditBundle\Tests\App\Entity'
+
+security:
+  password_hashers:
+    Danilovl\PageAuditBundle\Tests\App\Entity\User: auto
+  providers:
+    users:
+      entity:
+        class: Danilovl\PageAuditBundle\Tests\App\Entity\User
+        property: email
+  firewalls:
+    api:
+      pattern: ^/api/
+      stateless: true
+      provider: users
+    main:
+      lazy: true
+      provider: users
+      form_login:
+        login_path: app_login
+        check_path: app_login
+        enable_csrf: true
+      logout:
+        path: app_logout
+  access_control:
+    - { path: ^/login$, roles: PUBLIC_ACCESS }
+    - { path: ^/page-audit, roles: ROLE_ADMIN }
+    - { path: ^/, roles: ROLE_USER }
+
+page_audit: ~
+
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+  Danilovl\PageAuditBundle\Tests\App\:
+    resource: '../src/'
+    exclude: '../src/{Entity,Model,Enum,Kernel.php}'

@@ -1,0 +1,9 @@
+{% if page.error %}
+    <span class="pa-status pa-t-bad" title="{{ page.error }}"><i class="pa-dot pa-dot--bad"></i>ERR</span>
+{% elseif page.statusCode >= 400 %}
+    <span class="pa-status"><i class="pa-dot pa-dot--bad"></i>{{ page.statusCode }}</span>
+{% elseif page.statusCode >= 300 %}
+    <span class="pa-status" title="{{ page.redirectUrl }}"><i class="pa-dot pa-dot--warn"></i>{{ page.statusCode }}</span>
+{% else %}
+    <span class="pa-status"><i class="pa-dot pa-dot--ok"></i>{{ page.statusCode }}</span>
+{% endif %}

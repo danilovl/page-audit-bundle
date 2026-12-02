@@ -1,0 +1,91 @@
+{
+    "name": "danilovl/page-audit-bundle",
+    "type": "symfony-bundle",
+    "description": "Symfony bundle that opens every page, form and API endpoint of the application on a copy of the database and reports response time, SQL, memory and size like the profiler",
+    "license": "MIT",
+    "keywords": [
+        "symfony",
+        "bundle",
+        "audit",
+        "performance",
+        "profiler",
+        "crawler",
+        "n-plus-one"
+    ],
+    "require": {
+        "php": "^8.5",
+        "ext-dom": "*",
+        "ext-zlib": "*",
+        "doctrine/dbal": "^4.0",
+        "doctrine/doctrine-bundle": "^3.0",
+        "doctrine/orm": "^3.0",
+        "symfony/asset": "^8.0",
+        "symfony/console": "^8.0",
+        "symfony/framework-bundle": "^8.0",
+        "symfony/http-client": "^8.0",
+        "symfony/mime": "^8.0",
+        "symfony/process": "^8.0",
+        "symfony/security-bundle": "^8.0",
+        "symfony/serializer": "^8.0",
+        "symfony/translation": "^8.0",
+        "symfony/twig-bundle": "^8.0"
+    },
+    "require-dev": {
+        "aws/aws-sdk-php": "^3.279",
+        "danilovl/hashids-bundle": "^2.0",
+        "danilovl/phpstan-rules": "^0.0.3",
+        "friendsofphp/php-cs-fixer": "^3.92.5",
+        "lexik/jwt-authentication-bundle": "^3.1",
+        "phpstan/extension-installer": "^1.4.3",
+        "phpstan/phpstan": "^2.1.33",
+        "phpstan/phpstan-doctrine": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-symfony": "^2.0.9",
+        "phpunit/phpunit": "^12.0",
+        "ruflin/elastica": "^8.0 || ^9.0",
+        "sqids/sqids": "^0.5",
+        "symfony/browser-kit": "^8.0",
+        "symfony/css-selector": "^8.0",
+        "symfony/filesystem": "^8.0",
+        "symfony/form": "^8.0",
+        "symfony/mailer": "^8.0",
+        "symfony/mercure": "^0.6 || ^0.10",
+        "symfony/messenger": "^8.0",
+        "symfony/validator": "^8.0",
+        "symfony/yaml": "^8.0"
+    },
+    "suggest": {
+        "symfony/messenger": "Audits run in a Messenger worker when one is running; without it they run in a background console process",
+        "symfony/form": "Form errors of submitted forms are reported and fixed automatically",
+        "lexik/jwt-authentication-bundle": "JSON requests are sent with a JWT, so endpoints that skip CSRF for Bearer tokens work without a token from the page",
+        "symfony/mailer": "E-mails of audited requests are recorded instead of being sent",
+        "symfony/mercure": "Mercure updates of audited requests are recorded instead of being published",
+        "aws/aws-sdk-php": "S3 writes of audited requests are simulated",
+        "friendsofsymfony/elastica-bundle": "Elasticsearch indexes are copied for the audit",
+        "danilovl/hashids-bundle": "Hashids route parameters are encoded automatically",
+        "sqids/sqids": "Sqids route parameters are encoded automatically"
+    },
+    "autoload": {
+        "psr-4": {
+            "Danilovl\\PageAuditBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Danilovl\\PageAuditBundle\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "tests": "vendor/bin/phpunit",
+        "phpstan": "phpstan analyse -c phpstan.neon --no-progress",
+        "phpstan-generate-baseline": "@php vendor/bin/phpstan analyse --level 9  --configuration phpstan.neon --generate-baseline",
+        "cs-fixer": "vendor/bin/php-cs-fixer fix --allow-risky=yes",
+        "cs-fixer-check": "vendor/bin/php-cs-fixer fix --dry-run --allow-risky=yes"
+    },
+    "config": {
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        },
+        "sort-packages": true
+    }
+}

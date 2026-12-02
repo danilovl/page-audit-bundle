@@ -1,0 +1,22 @@
+{% if pagination.pageCount > 1 %}
+    <nav class="pa-pagination" aria-label="{{ 'page_audit.pagination' | trans }}">
+        <span class="pa-muted pa-small">{{ 'page_audit.shown' | trans({'%from%': pagination.firstItem, '%to%': pagination.lastItem, '%total%': pagination.totalCount}) }}</span>
+        <span class="pa-pagination__links">
+            {% if pagination.pageNumber > 1 %}
+                <a href="{{ path('page_audit_show', baseQuery | merge({'p': pagination.pageNumber - 1})) }}#pages" class="pa-btn pa-btn--sm" rel="prev" aria-label="{{ 'page_audit.previous' | trans }}">‹</a>
+            {% endif %}
+            {% for link in pagination.links %}
+                {% if link is null %}
+                    <span class="pa-pagination__gap">…</span>
+                {% elseif link == pagination.pageNumber %}
+                    <span class="pa-btn pa-btn--sm pa-pagination__current" aria-current="page">{{ link }}</span>
+                {% else %}
+                    <a href="{{ path('page_audit_show', baseQuery | merge({'p': link})) }}#pages" class="pa-btn pa-btn--sm">{{ link }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if pagination.pageNumber < pagination.pageCount %}
+                <a href="{{ path('page_audit_show', baseQuery | merge({'p': pagination.pageNumber + 1})) }}#pages" class="pa-btn pa-btn--sm" rel="next" aria-label="{{ 'page_audit.next' | trans }}">›</a>
+            {% endif %}
+        </span>
+    </nav>
+{% endif %}

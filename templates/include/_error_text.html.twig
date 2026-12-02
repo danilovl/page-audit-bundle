@@ -1,0 +1,8 @@
+{% set error_parts = error | split(': ', 2) %}
+{% set error_has_type = error_parts | length == 2 and error_parts[0] matches '/^[A-Za-z_\\\\]+$/' %}
+{% set error_type = error_has_type ? (error_parts[0] | split('\\') | last) : null %}
+{% set error_text = error_has_type ? error_parts[1] : error %}
+<details class="pa-error-line">
+    <summary title="{{ error }}">{% if error_type %}<span class="pa-error-line__type">{{ error_type }}</span>{% endif %}<span class="pa-error-line__short">{{ error_text }}</span></summary>
+    <pre class="pa-error-line__full">{{ error }}</pre>
+</details>

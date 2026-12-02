@@ -1,0 +1,11 @@
+.idea/
+.junie/
+.phpunit
+.phpunit.result.cache
+.phpunit.cache
+.php-cs-fixer.cache
+composer.lock
+/var/
+/vendor/
+/tests/Functional/App/var/
+/tests/Functional/App/config/reference.php

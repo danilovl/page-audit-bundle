@@ -1,0 +1,386 @@
+{% extends page_audit_layout %}
+
+{% block title %}{{ 'page_audit.title' | trans }}{% endblock %}
+
+{% block page_audit_content %}
+    {% set simulation = settings.simulation %}
+    {% set csrfToken = csrf_token(csrfTokenId) %}
+
+    {% for message in app.flashes(errorFlash) %}
+        <div class="pa-alert pa-alert--bad">{{ message }}</div>
+    {% endfor %}
+
+    {% if not isSimulationAvailable %}
+        <div class="pa-alert pa-alert--bad">{{ 'page_audit.simulation_disabled' | trans }}</div>
+    {% endif %}
+
+    {% if isSimulationAvailable %}
+        {% set isCopyChecked = canCopy or not canUseExisting %}
+        {% set isManualIsolation = settings.isolation.mode == 'manual' %}
+        <form method="post" action="{{ path('page_audit_start') }}" id="page-audit-start-form" class="pa-card pa-launch" data-page-audit-start data-page-audit-ok="{{ 'page_audit.connected' | trans }}" data-page-audit-empty="{{ 'page_audit.no_database' | trans }}">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <div class="pa-card__head">
+                <div class="pa-heading">
+                    <span class="pa-heading__icon" aria-hidden="true">{% include '@PageAudit/include/_icon.html.twig' with {'name': 'audit'} only %}</span>
+                    <h1>{{ 'page_audit.title' | trans }}</h1>
+                </div>
+            </div>
+
+            <div class="pa-launch__layout">
+                <div class="pa-launch__settings">
+                    <div class="pa-step">
+                        <span class="pa-step__number">1</span>
+                        <span class="pa-step__label">{{ 'page_audit.database' | trans }} <i class="pa-info" title="{{ 'page_audit.mode_copy_help' | trans }} {{ 'page_audit.mode_existing_help' | trans }}">i</i></span>
+                        <div class="pa-step__control">
+                            <div class="pa-step__row">
+                                <div class="pa-segmented" role="radiogroup" aria-label="{{ 'page_audit.database' | trans }}">
+                                    <label title="{{ 'page_audit.mode_copy_hint' | trans }}">
+                                        <input type="radio" name="database_mode" value="copy"{% if isCopyChecked %} checked{% endif %}>
+                                        <span>{{ 'page_audit.mode_copy' | trans }}</span>
+                                    </label>
+                                    <label title="{{ 'page_audit.mode_existing_hint' | trans }}">
+                                        <input type="radio" name="database_mode" value="existing"{% if not isCopyChecked %} checked{% endif %}>
+                                        <span>{{ 'page_audit.mode_existing' | trans }}</span>
+                                    </label>
+                                </div>
+                                <div class="pa-step__panel pa-step__grow{{ isCopyChecked ? '' : ' pa-hidden' }}" data-page-audit-mode="copy">
+                                    <select name="source_database" class="pa-select" data-page-audit-database aria-label="{{ 'page_audit.source_database' | trans }}">
+                                        {% for status in databaseStatuses | filter(status => status.database.isCopySource) %}
+                                            <option value="{{ status.database.key }}" data-target="{{ status.database.sandboxName }}" data-overwrite="{{ status.isSandboxConnected ? ('page_audit.copy_overwrite' | trans({'%name%': status.database.sandboxName})) : '' }}" data-error="{{ status.canCopy ? '' : (status.error ?? ('page_audit.cannot_copy' | trans)) }}">{{ status.database.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="pa-step__panel pa-step__grow{{ isCopyChecked ? ' pa-hidden' : '' }}" data-page-audit-mode="existing">
+                                    <select name="existing_database" class="pa-select" data-page-audit-database aria-label="{{ 'page_audit.database' | trans }}">
+                                        {% for option in existingOptions %}
+                                            <option value="{{ option.reference }}" data-error="{{ option.error ?? '' }}">{{ option.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="pa-step__status">
+                                <span class="pa-step__line">
+                                    <span class="pa-db-status" data-page-audit-database-status></span>
+                                    <span class="pa-step__target" data-page-audit-mode="copy">→ <code data-page-audit-target></code></span>
+                                </span>
+                                <span class="pa-db-warning pa-hidden" data-page-audit-overwrite></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pa-step">
+                        <span class="pa-step__number">2</span>
+                        <label class="pa-step__label" for="page-audit-base-url">{{ 'page_audit.base_url' | trans }} <i class="pa-info" title="{{ 'page_audit.base_url_help' | trans }}">i</i></label>
+                        <div class="pa-step__control">
+                            <div class="pa-step__row">
+                                <input type="url" id="page-audit-base-url" name="base_url" value="{{ baseUrl }}" class="pa-input pa-step__grow" required data-page-audit-base-url="{{ baseUrlOptions | json_encode }}">
+                            </div>
+                            {% if baseUrlOptions | length > 1 %}
+                                <div class="pa-base-urls">
+                                    {% for option in baseUrlOptions %}
+                                        <button type="button" class="pa-base-urls__item{{ option == baseUrl ? ' is-active' : '' }}" data-page-audit-base-url-option="{{ option }}">{{ option }}</button>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="pa-step__status pa-hidden" data-page-audit-base-url-warning><span class="pa-db-warning">{{ 'page_audit.base_url_custom' | trans }}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="pa-step">
+                        <span class="pa-step__number">3</span>
+                        <label class="pa-step__label" for="page-audit-run-as">{{ 'page_audit.run_as' | trans }} <i class="pa-info" title="{{ 'page_audit.run_as_help' | trans }}">i</i></label>
+                        <div class="pa-step__control">
+                            <div class="pa-step__row">
+                                <select id="page-audit-run-as" name="run_as" class="pa-select pa-step__grow">
+                                    <option value="">{{ 'page_audit.run_as_me' | trans({'%name%': app.user ? app.user.userIdentifier : ''}) }}</option>
+                                    {% for role in roles %}
+                                        <option value="role:{{ role }}">{{ role }}</option>
+                                    {% endfor %}
+                                    {% if roles | length > 1 %}
+                                        <option value="all">{{ 'page_audit.run_as_all' | trans({'%count%': roles | length}) }}</option>
+                                    {% endif %}
+                                </select>
+                                <label class="pa-step__inline" for="page-audit-parallel" title="{{ 'page_audit.concurrency_help' | trans }}">
+                                    <span class="pa-muted">{{ 'page_audit.concurrency' | trans }}</span>
+                                    <select id="page-audit-parallel" name="concurrency" class="pa-select pa-step__narrow">
+                                        {% for value in parallelOptions %}
+                                            <option value="{{ value }}"{% if value == settings.concurrency %} selected{% endif %}>{{ value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pa-step">
+                        <span class="pa-step__number">4</span>
+                        <span class="pa-step__label">{{ 'page_audit.isolation_summary' | trans }} <i class="pa-info" title="{{ 'page_audit.isolation_choice_help' | trans }} {{ 'page_audit.isolation_choice.auto_help' | trans }} {{ 'page_audit.isolation_choice.manual_help' | trans }}">i</i></span>
+                        <div class="pa-step__control">
+                            <div class="pa-step__row">
+                                <div class="pa-segmented" role="radiogroup" aria-label="{{ 'page_audit.isolation_summary' | trans }}">
+                                    <label title="{{ 'page_audit.isolation_choice.auto_help' | trans }}">
+                                        <input type="radio" name="isolation_mode" value="auto"{% if not isManualIsolation %} checked{% endif %}>
+                                        <span>{{ 'page_audit.isolation_choice.auto' | trans }}</span>
+                                    </label>
+                                    <label title="{{ 'page_audit.isolation_choice.manual_help' | trans }}">
+                                        <input type="radio" name="isolation_mode" value="manual"{% if isManualIsolation %} checked{% endif %}>
+                                        <span>{{ 'page_audit.isolation_choice.manual' | trans }}</span>
+                                    </label>
+                                </div>
+                                {% if settings.isolation.profiles is not empty %}
+                                    <select name="isolation_profile" class="pa-select pa-step__grow" aria-label="{{ 'page_audit.isolation_profile' | trans }}">
+                                        <option value="">{{ 'page_audit.isolation_profile_none' | trans }}</option>
+                                        {% for profile in settings.isolation.profiles %}
+                                            <option value="{{ profile.key }}">{{ profile.label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% endif %}
+                            </div>
+                            <div class="pa-step__status pa-muted">
+                                <span class="{{ isManualIsolation ? 'pa-hidden' : '' }}" data-page-audit-isolation-hint="auto">{{ 'page_audit.isolation_choice.auto_short' | trans }}</span>
+                                <span class="{{ isManualIsolation ? '' : 'pa-hidden' }}" data-page-audit-isolation-hint="manual">{{ 'page_audit.isolation_choice.manual_short' | trans }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="pa-launch__summary">
+                    <span class="pa-launch__summary-title">{{ 'page_audit.preflight.title' | trans }}</span>
+                    <ul class="pa-preflight">
+                        {% for check in preflight.checks %}
+                            <li class="pa-preflight__item pa-preflight__item--{{ check.status.tone }}">
+                                <i class="pa-dot pa-dot--{{ check.status.tone }}"></i>
+                                <span class="pa-preflight__name">{{ check.titleKey | trans }} <span class="pa-preflight__tag">{{ (check.isOptional ? 'page_audit.preflight.optional' : 'page_audit.preflight.required') | trans }}</span></span>
+                                <span class="pa-preflight__value">{{ check.summaryKey | trans(check.parameters) }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <details class="pa-preflight__details">
+                        <summary>{{ 'page_audit.preflight.details' | trans }}</summary>
+                        {% for check in preflight.checks %}
+                            <p class="pa-small"><b>{{ check.titleKey | trans }}</b> <span class="pa-preflight__tag">{{ (check.isOptional ? 'page_audit.preflight.optional' : 'page_audit.preflight.required') | trans }}</span> — {{ check.messageKey | trans(check.parameters) }}</p>
+                            {% if check.key == 'messenger' %}
+                                <p class="pa-small pa-muted">{{ 'page_audit.preflight.messenger.why' | trans }}</p>
+                            {% endif %}
+                            {% if check.setupSteps is not empty %}
+                                <p class="pa-small pa-setup__title">{{ 'page_audit.preflight.setup_title' | trans }}</p>
+                                <ol class="pa-setup">
+                                    {% for step in check.setupSteps %}
+                                        <li>
+                                            <span>{{ step.textKey | trans(step.parameters) }}</span>
+                                            {% if step.snippet %}
+                                                <span class="pa-snippet">
+                                                    <code data-page-audit-snippet>{{ step.snippet }}</code>
+                                                    <button type="button" class="pa-btn pa-btn--sm" data-page-audit-copy data-page-audit-copied="{{ 'page_audit.preflight.copied' | trans }}">{{ 'page_audit.preflight.copy' | trans }}</button>
+                                                </span>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ol>
+                            {% endif %}
+                        {% endfor %}
+                    </details>
+                    <button type="submit" class="pa-btn pa-btn--primary pa-launch__start" data-page-audit-submit{% if activeRun or not preflight.canStart %} disabled data-page-audit-locked{% endif %}{% if activeRun %} title="{{ 'page_audit.active_run' | trans }}"{% endif %}>{{ 'page_audit.start' | trans }}</button>
+                </aside>
+            </div>
+        </form>
+
+        <details class="pa-card pa-isolation" data-page-audit-isolation-card{% if isManualIsolation %} open{% endif %}>
+            <summary class="pa-card__head pa-isolation__summary">
+                <span class="pa-card__title">{{ 'page_audit.isolation_summary' | trans }}</span>
+                <span class="pa-list__row pa-small">
+                    {% for group in isolationGroups %}
+                        <span class="pa-isolation__count pa-isolation__count--{{ group.key }}">{{ group.titleKey | trans }} <b>{{ group.components | length }}</b></span>
+                    {% endfor %}
+                </span>
+                <span class="pa-card__hint">{{ 'page_audit.isolation_help' | trans }}</span>
+            </summary>
+            <div class="pa-isolation__groups">
+                {% for group in isolationGroups %}
+                    <div class="pa-isolation__group pa-isolation__group--{{ group.key }}">
+                        <div class="pa-isolation__group-head">
+                            <span class="pa-isolation__group-title">{{ group.titleKey | trans }}</span>
+                            <span class="pa-isolation__group-help">{{ group.helpKey | trans }}</span>
+                        </div>
+                        <ul class="pa-isolation__list">
+                            {% for component in group.components %}
+                                <li class="pa-isolation__item">
+                                    <div class="pa-isolation__item-head">
+                                        <span class="pa-isolation__title">{{ component.titleKey | trans }}</span>
+                                        <span class="pa-isolation__mode pa-isolation__mode--{{ component.mode }}{{ component.configurable and isManualIsolation ? ' pa-hidden' : '' }}"{% if component.configurable %} data-page-audit-isolation="auto"{% endif %}>{{ component.modeKey | trans }}</span>
+                                        {% if component.configurable %}
+                                            <select name="isolation[{{ component.isolationKey }}]" form="page-audit-start-form" class="pa-select pa-isolation__select{{ isManualIsolation ? '' : ' pa-hidden' }}" data-page-audit-isolation="manual" data-page-audit-isolation-key="{{ component.isolationKey }}"{% if not isManualIsolation %} disabled{% endif %}>
+                                                {% for mode in component.modes %}
+                                                    <option value="{{ mode }}"{% if mode == component.selectedMode %} selected{% endif %}>{{ ('page_audit.isolation_option.' ~ mode) | trans }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        {% endif %}
+                                    </div>
+                                    {% for extra in component.extras %}
+                                        {% set isExtraShown = isManualIsolation and component.extraVisible(extra) %}
+                                        <label class="pa-isolation__extra{{ isExtraShown ? '' : ' pa-hidden' }}" data-page-audit-isolation-extra="{{ component.isolationKey }}:{{ extra.mode }}">
+                                            <span class="pa-isolation__extra-label">{{ extra.labelKey | trans }}</span>
+                                            {% if extra.isTransportSelect %}
+                                                <select name="isolation[{{ extra.option }}]" form="page-audit-start-form" class="pa-select"{% if not isExtraShown %} disabled{% endif %}>
+                                                    {% for transportName in transportNames %}
+                                                        <option value="{{ transportName }}"{% if transportName == component.extraValues[extra.option] %} selected{% endif %}>{{ transportName }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            {% else %}
+                                                <input type="text" name="isolation[{{ extra.option }}]" form="page-audit-start-form" class="pa-input" placeholder="{{ extra.placeholder }}" value="{{ component.extraValues[extra.option] }}"{% if not isExtraShown %} disabled{% endif %}>
+                                            {% endif %}
+                                        </label>
+                                    {% endfor %}
+                                    <p class="pa-isolation__text">{{ component.textKey | trans }}</p>
+                                    {% if component.detail %}<code class="pa-isolation__detail" title="{{ component.detail }}">{{ component.detail }}</code>{% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endfor %}
+            </div>
+        </details>
+    {% endif %}
+
+    {% if activeRun %}
+        <section class="pa-card"
+                 data-page-audit-status="{{ path('page_audit_status', {'id': activeRun.id}) }}"
+                 data-page-audit-tick="{{ activeRun.pageDriven ? path('page_audit_tick', {'id': activeRun.id}) : '' }}"
+                 data-page-audit-token="{{ csrfToken }}"
+                 data-page-audit-refresh="{{ settings.refreshSeconds * 1000 }}">
+            <div class="pa-card__head">
+                <div class="pa-list__row">
+                    <span class="pa-status"><i class="pa-dot pa-dot--{{ activeRun.status.tone }}" data-page-audit-dot></i><span data-page-audit-field="statusLabel">{{ activeRun.status.transKey | trans }}</span></span>
+                    <span class="pa-muted pa-small"><span data-page-audit-field="phaseLabel">{{ activeRun.phase.transKey | trans }}</span> · <span data-page-audit-field="progressText">{{ 'page_audit.progress' | trans({'%done%': activeRun.doneCount, '%total%': activeRun.totalCount}) }}</span></span>
+                </div>
+                <div class="pa-actions">
+                    <a href="{{ path('page_audit_show', {'id': activeRun.id}) }}" class="pa-btn">{{ 'page_audit.open' | trans }}</a>
+                    <form method="post" action="{{ path('page_audit_resume', {'id': activeRun.id}) }}" class="{{ activeRun.canResume(settings.getResumeAfterSeconds(activeRun.pageDriven)) ? '' : 'pa-hidden' }}" data-page-audit-resume>
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <button type="submit" class="pa-btn" title="{{ 'page_audit.resume_help' | trans }}">{{ 'page_audit.resume' | trans }}</button>
+                    </form>
+                    <form method="post" action="{{ path('page_audit_cancel', {'id': activeRun.id}) }}" data-page-audit-confirm="{{ 'page_audit.cancel_confirm' | trans }}">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <button type="submit" class="pa-btn pa-btn--danger">{{ 'page_audit.cancel' | trans }}</button>
+                    </form>
+                </div>
+            </div>
+            <div class="pa-progress"><span style="width: {{ activeRun.progress }}%" data-page-audit-meter></span></div>
+            <p class="pa-muted pa-small" style="margin-top: 8px">{{ activeRun.driver.helpKey | trans }}</p>
+        </section>
+    {% endif %}
+
+    <section class="pa-card">
+        <div class="pa-card__head">
+            <span class="pa-card__title">{{ 'page_audit.environment' | trans }}</span>
+        </div>
+        <dl class="pa-facts">
+            <div>
+                <dt>{{ 'page_audit.storage' | trans }} <i class="pa-info" title="{{ 'page_audit.storage_help' | trans }}">i</i></dt>
+                <dd class="pa-storage" data-page-audit-storage>{% include '@PageAudit/include/_storage.html.twig' %}</dd>
+            </div>
+            <div>
+                <dt>{{ 'page_audit.driver_label' | trans }}</dt>
+                <dd>{{ preflight.driver.transKey | trans({'%transport%': preflight.transport ?? ''}) }}</dd>
+            </div>
+            <div>
+                <dt>OpenAPI</dt>
+                <dd class="pa-url">{{ openApiSources is empty ? ('page_audit.not_found' | trans) : openApiSources | join(', ') }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'page_audit.scenarios' | trans }}</dt>
+                <dd>{{ scenarioCount }}</dd>
+            </div>
+        </dl>
+        <details style="margin-top: 16px">
+            <summary>{{ 'page_audit.how_title' | trans }}</summary>
+            <ol class="pa-steps">
+                <li>{{ 'page_audit.how_step_copy' | trans }}</li>
+                <li>{{ 'page_audit.how_step_read' | trans }}</li>
+                <li>{{ 'page_audit.how_step_learn' | trans }}</li>
+                <li>{{ 'page_audit.how_step_write' | trans }}</li>
+                <li>{{ 'page_audit.how_step_delete' | trans }}</li>
+                <li>{{ 'page_audit.how_step_scenarios' | trans }}</li>
+            </ol>
+        </details>
+    </section>
+
+    <section class="pa-card pa-card--flush" data-page-audit-runs data-page-audit-token="{{ csrfToken }}" data-page-audit-empty-text="{{ 'page_audit.no_runs' | trans }}">
+        <div class="pa-card__head">
+            <span class="pa-card__title">{{ 'page_audit.runs' | trans }} <span class="pa-muted"><span data-page-audit-run-count>{{ items | length }}</span> / {{ settings.historyLimit }}</span></span>
+            {% if items is not empty %}
+                <div class="pa-actions">
+                    <button type="button" class="pa-btn pa-btn--sm pa-btn--delete" data-page-audit-delete-selected="{{ path('page_audit_delete_selected') }}" data-page-audit-confirm="{{ 'page_audit.delete_selected_confirm' | trans }}" disabled>{{ 'page_audit.delete_selected' | trans }} <span data-page-audit-selected-count>0</span></button>
+                    <form method="post" action="{{ path('page_audit_clear') }}" data-page-audit-delete-form data-page-audit-confirm="{{ 'page_audit.clear_confirm' | trans }}">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <button type="submit" class="pa-btn pa-btn--sm">{{ 'page_audit.clear' | trans }}</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+        {% if items is empty %}
+            <div class="pa-empty">{{ 'page_audit.no_runs' | trans }}</div>
+        {% else %}
+            <div class="pa-table-wrap">
+                <table class="pa-table">
+                    <thead>
+                        <tr>
+                            <th class="pa-check"><input type="checkbox" data-page-audit-select-all aria-label="{{ 'page_audit.select_all' | trans }}"></th>
+                            <th>{{ 'page_audit.created' | trans }}</th>
+                            <th>{{ 'page_audit.status_label' | trans }}</th>
+                            <th class="pa-num">{{ 'page_audit.requests' | trans }}</th>
+                            <th class="pa-num">{{ 'page_audit.api' | trans }}</th>
+                            <th class="pa-num">{{ 'page_audit.skipped_short' | trans }}</th>
+                            <th>{{ 'page_audit.grades' | trans }}</th>
+                            <th class="pa-num">{{ 'page_audit.median' | trans }}</th>
+                            <th class="pa-num">p95</th>
+                            <th class="pa-num">{{ 'page_audit.queries' | trans }}</th>
+                            <th class="pa-num">{{ 'page_audit.duration' | trans }}</th>
+                            <th class="pa-num">{{ 'page_audit.concurrency' | trans }}</th>
+                            <th>{{ 'page_audit.user' | trans }}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            {% set run = item.run %}
+                            {% set summary = item.summary %}
+                            <tr data-page-audit-run="{{ item.run.id }}">
+                                <td class="pa-check"><input type="checkbox" value="{{ item.run.id }}" data-page-audit-select aria-label="{{ 'page_audit.select' | trans }}"></td>
+                                <td><a href="{{ path('page_audit_show', {'id': run.id}) }}">{{ run.createdAt | date('d.m.Y H:i') }}</a></td>
+                                <td>
+                                    <span class="pa-status"><i class="pa-dot pa-dot--{{ run.status.tone }}"></i>{{ run.status.transKey | trans }}</span>
+                                    {% if run.status.active %}<div class="pa-sub">{{ run.phase.transKey | trans }} · {{ run.progress }}%</div>{% endif %}
+                                </td>
+                                <td class="pa-num">{{ summary.pageCount }}</td>
+                                <td class="pa-num">{{ summary.apiCount }}</td>
+                                <td class="pa-num">{{ run.skippedRoutes | length }}</td>
+                                <td>
+                                    <span class="pa-list__row pa-small">
+                                        <span class="pa-status"><i class="pa-dot pa-dot--ok"></i>{{ summary.goodCount }}</span>
+                                        <span class="pa-status"><i class="pa-dot pa-dot--warn"></i>{{ summary.warningCount }}</span>
+                                        <span class="pa-status"><i class="pa-dot pa-dot--bad"></i>{{ summary.criticalCount }}</span>
+                                    </span>
+                                </td>
+                                <td class="pa-num">{{ summary.medianMs | page_audit_ms }}</td>
+                                <td class="pa-num">{{ summary.p95Ms | page_audit_ms }}</td>
+                                <td class="pa-num">{{ summary.totalQueries | number_format(0, '.', ' ') }}</td>
+                                <td class="pa-num">{{ run.durationSeconds is null ? '—' : run.durationSeconds ~ ' s' }}</td>
+                                <td class="pa-num">{{ run.concurrency }}</td>
+                                <td class="pa-small">{{ run.username ?: "—" }}{% if run.role %}<div class="pa-sub">{{ run.role }}</div>{% endif %}</td>
+                                <td class="pa-num">
+                                    {% if not run.status.active %}
+                                        <form method="post" action="{{ path('page_audit_delete', {'id': run.id}) }}" data-page-audit-delete-form data-page-audit-confirm="{{ 'page_audit.delete_confirm' | trans }}">
+                                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                            <button type="submit" class="pa-btn pa-btn--sm pa-btn--delete"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 2h4M2.5 4h11M12 4l-.6 8.4a1.5 1.5 0 0 1-1.5 1.4H6.1a1.5 1.5 0 0 1-1.5-1.4L4 4M6.5 7v4M9.5 7v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ 'page_audit.delete' | trans }}</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

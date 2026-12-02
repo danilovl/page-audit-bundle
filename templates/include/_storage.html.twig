@@ -1,0 +1,21 @@
+<span>{{ 'page_audit.storage_reports' | trans({'%count%': storage.reportCount}) }}</span>
+{% if storage.hasData %}
+    <span class="pa-storage__actions">
+        {% if storage.finishedCount > 0 %}
+            <form method="post" action="{{ path('page_audit_clear') }}" data-page-audit-confirm="{{ 'page_audit.clear_confirm' | trans }}" title="{{ 'page_audit.storage_delete_all_help' | trans }}">
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <button type="submit" class="pa-btn pa-btn--sm pa-btn--delete">{{ 'page_audit.storage_delete_all' | trans }}</button>
+            </form>
+        {% endif %}
+        <form method="post" action="{{ path('page_audit_reset') }}" data-page-audit-confirm="{{ 'page_audit.storage_reset_confirm' | trans }}" title="{{ 'page_audit.storage_reset_help' | trans }}">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <button type="submit" class="pa-btn pa-btn--sm pa-btn--delete">{{ 'page_audit.storage_reset' | trans }}</button>
+        </form>
+    </span>
+{% endif %}
+{% if storage.cleanedCount > 0 %}
+    <span class="pa-muted pa-small">{{ 'page_audit.storage_cleaned' | trans({'%count%': storage.cleanedCount}) }}</span>
+{% endif %}
+{% if storage.waitingCount > 0 %}
+    <span class="pa-db-warning pa-small">{{ 'page_audit.storage_waiting' | trans({'%count%': storage.waitingCount}) }}</span>
+{% endif %}

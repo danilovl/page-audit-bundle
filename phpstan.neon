@@ -1,0 +1,14 @@
+parameters:
+ level: 9
+ paths:
+    - src
+    - config
+    - tests
+ excludePaths:
+    - tests/Functional/App/var (?)
+    - tests/Functional/App/config/reference.php (?)
+ doctrine:
+    objectManagerLoader: tests/object-manager.php
+ danilovlRules:
+    noArrayShape: true
+    readonlyClass: true

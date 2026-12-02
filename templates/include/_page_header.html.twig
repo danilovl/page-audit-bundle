@@ -1,0 +1,15 @@
+<header class="pa-card pa-page-head">
+    <div class="pa-page-head__top">
+        <div class="pa-heading">
+            <span class="pa-heading__icon" aria-hidden="true">{% include '@PageAudit/include/_icon.html.twig' with {'name': icon | default('audit')} only %}</span>
+            <div class="pa-page-head__title">
+                <nav class="pa-crumbs">{% block crumbs %}{% endblock %}</nav>
+                <h1>{% block heading %}{% endblock %}</h1>
+            </div>
+        </div>
+        <div class="pa-actions pa-page-head__actions">
+            {% block actions %}{% endblock %}
+        </div>
+    </div>
+    {% block facts %}{% endblock %}
+</header>

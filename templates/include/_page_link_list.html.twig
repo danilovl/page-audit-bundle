@@ -1,0 +1,15 @@
+{% if pages is empty %}
+    <p class="pa-muted pa-small">{{ 'page_audit.no_data' | trans }}</p>
+{% else %}
+    <table class="pa-table pa-table--compact">
+        <tbody>
+            {% for page in pages %}
+                <tr>
+                    <td class="pa-method-cell"><span class="pa-method{{ page.read ? '' : ' pa-method--write' }}">{{ page.method }}</span></td>
+                    <td><a href="{{ path('page_audit_page', {'id': run.id, 'index': page.index}) }}" class="pa-url">{{ page.url }}</a></td>
+                    <td class="pa-num">{{ value == 'queries' ? page.queryCount : (page.totalMs | page_audit_ms) }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}

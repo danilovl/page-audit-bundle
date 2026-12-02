@@ -1,0 +1,282 @@
+{% extends page_audit_layout %}
+
+{% block title %}{{ page.url }} · {{ 'page_audit.title' | trans }}{% endblock %}
+
+{% block page_audit_content %}
+    {% set thresholds = settings.thresholds %}
+
+    {% embed '@PageAudit/include/_page_header.html.twig' with {'icon': 'request'} %}
+        {% block crumbs %}<a href="{{ path('page_audit_list') }}">{{ 'page_audit.title' | trans }}</a><a href="{{ path('page_audit_show', {'id': run.id}) }}">{{ 'page_audit.report' | trans }} {{ run.createdAt | date('d.m.Y H:i') }}</a>{% endblock %}
+        {% block heading %}{{ 'page_audit.request_number' | trans({'%number%': requestNumber}) }}{% endblock %}
+        {% block actions %}
+            {% if page.read %}
+                <a href="{{ run.baseUrl ~ page.url }}" target="_blank" rel="noopener" class="pa-btn">{{ 'page_audit.open_url' | trans }}</a>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+
+    <section class="pa-card pa-request">
+        <div class="pa-request__line">
+            <span class="pa-request__method{{ page.read ? '' : ' is-write' }}">{{ page.method }}</span>
+            <span class="pa-request__url">{{ run.baseUrl }}<b>{{ page.url }}</b></span>
+        </div>
+        <div class="pa-request__badges">
+            {% include '@PageAudit/include/_status_code.html.twig' %}
+            {% include '@PageAudit/include/_grade.html.twig' with {'grade': page.grade} %}
+            <span class="pa-request__time">{{ page.totalMs | page_audit_ms }}</span>
+            {% if page.redirectUrl %}
+                <span class="pa-muted">→ <span class="pa-url">{{ page.redirectUrl }}</span></span>
+            {% endif %}
+        </div>
+
+        <div class="pa-request__columns">
+            <dl class="pa-kv">
+                <dt>{{ 'page_audit.route' | trans }}</dt>
+                <dd class="pa-url">{{ page.route ?: '—' }}</dd>
+                <dt>{{ 'page_audit.controller_name' | trans }}</dt>
+                <dd class="pa-url pa-url--words" title="{{ metrics.controller ?? '' }}">{% if metrics is null or metrics.controller is null %}—{% else %}{% for part in metrics.controller | split('\\') %}{{ part }}{% if not loop.last %}\<wbr>{% endif %}{% endfor %}{% endif %}</dd>
+                <dt>{{ 'page_audit.found_by' | trans }}</dt>
+                <dd>{{ page.source.transKey | trans }}</dd>
+                <dt>{{ 'page_audit.from_page' | trans }}</dt>
+                <dd class="pa-url">{{ page.referer ?? '—' }}</dd>
+            </dl>
+            <dl class="pa-kv">
+                <dt>{{ 'page_audit.content_type' | trans }}</dt>
+                <dd class="pa-url">{{ page.contentType ?: '—' }}</dd>
+                <dt>{{ 'page_audit.size' | trans }}</dt>
+                <dd>{{ page.sizeBytes | page_audit_bytes }} <span class="pa-muted">· gzip {{ page.gzipSizeBytes | page_audit_bytes }}</span></dd>
+                <dt>{{ 'page_audit.database' | trans }}</dt>
+                <dd class="pa-url">{{ run.sandboxDatabase ?? '—' }}</dd>
+                <dt>{{ 'page_audit.user' | trans }}</dt>
+                <dd>{{ run.username }}</dd>
+            </dl>
+        </div>
+    </section>
+
+    {% if metrics and metrics.exception %}
+        {% set exception = metrics.exception %}
+        <section class="pa-card pa-card--error">
+            <div class="pa-card__head">
+                <span class="pa-card__title">{{ 'page_audit.exception' | trans }}</span>
+                <span class="pa-card__hint pa-url">{{ exception.class }}</span>
+            </div>
+            <p class="pa-error-message">{{ exception.message }}</p>
+            <p class="pa-url" style="margin-top: 6px">{{ exception.location }}</p>
+            {% if exception.applicationFrame %}
+                <p class="pa-url" style="margin-top: 2px">{{ 'page_audit.called_from' | trans }}: <b>{{ exception.applicationFrame }}</b></p>
+            {% endif %}
+            {% if exception.previous %}
+                <p class="pa-sub" style="margin-top: 6px">{{ 'page_audit.previous_exception' | trans }}: {{ exception.previous }}</p>
+            {% endif %}
+            {% if exception.trace is not empty %}
+                <details style="margin-top: 12px">
+                    <summary>{{ 'page_audit.trace' | trans }} <span class="pa-muted">{{ exception.trace | length }}</span></summary>
+                    <pre class="pa-code">{{ exception.trace | join("\n") }}</pre>
+                </details>
+            {% endif %}
+        </section>
+    {% elseif page.errorMessage %}
+        <section class="pa-card pa-card--error">
+            <div class="pa-card__head">
+                <span class="pa-card__title">{{ 'page_audit.error' | trans }}</span>
+            </div>
+            <pre class="pa-error-message">{{ page.errorMessage }}</pre>
+        </section>
+    {% endif %}
+
+    <section class="pa-stats">
+        <div class="pa-stat">
+            <span class="pa-stat__label">{{ 'page_audit.time' | trans }}</span>
+            <span class="pa-stat__value{{ page.totalMs >= thresholds.timeCriticalMs ? ' pa-t-bad' : (page.totalMs >= thresholds.timeWarningMs ? ' pa-t-warn' : '') }}">{{ page.totalMs | page_audit_ms }}</span>
+        </div>
+        <div class="pa-stat">
+            <span class="pa-stat__label">{{ 'page_audit.ttfb' | trans }}</span>
+            <span class="pa-stat__value">{{ page.ttfbMs | page_audit_ms }}</span>
+        </div>
+        <div class="pa-stat">
+            <span class="pa-stat__label">{{ 'page_audit.server' | trans }}</span>
+            <span class="pa-stat__value">{{ metrics ? (metrics.totalMs | page_audit_ms) : '—' }}</span>
+        </div>
+        <div class="pa-stat">
+            <span class="pa-stat__label">{{ 'page_audit.queries' | trans }}</span>
+            <span class="pa-stat__value{{ page.queryCount >= thresholds.queryCritical ? ' pa-t-bad' : (page.queryCount >= thresholds.queryWarning ? ' pa-t-warn' : '') }}">{{ metrics ? metrics.queryCount : '—' }}{% if metrics %} <small>{{ metrics.queryTimeMs | page_audit_ms }}</small>{% endif %}</span>
+        </div>
+        <div class="pa-stat">
+            <span class="pa-stat__label pa-help" title="{{ 'page_audit.repeat_help' | trans }}">{{ 'page_audit.repeat' | trans }}</span>
+            <span class="pa-stat__value{{ page.maxQueryRepeat >= thresholds.repeatCritical ? ' pa-t-bad' : (page.maxQueryRepeat >= thresholds.repeatWarning ? ' pa-t-warn' : '') }}">{{ page.maxQueryRepeat > 1 ? page.maxQueryRepeat ~ '×' : '—' }}</span>
+        </div>
+        <div class="pa-stat">
+            <span class="pa-stat__label">{{ 'page_audit.memory' | trans }}</span>
+            <span class="pa-stat__value">{{ metrics ? (metrics.memoryPeakBytes | page_audit_bytes) : '—' }}</span>
+        </div>
+        {% if not page.api and 'html' in page.contentType %}
+            <div class="pa-stat">
+                <span class="pa-stat__label">{{ 'page_audit.elements' | trans }}</span>
+                <span class="pa-stat__value">{{ page.elementCount }} <small>{{ page.scriptCount }} js · {{ page.styleCount }} css · {{ page.imageCount }} img</small></span>
+            </div>
+        {% endif %}
+    </section>
+
+    {% if timingSegments is not empty %}
+        <section class="pa-card">
+            <div class="pa-card__head">
+                <span class="pa-card__title">{{ 'page_audit.timing' | trans }}</span>
+                <span class="pa-card__hint">{{ 'page_audit.timing_help' | trans }}</span>
+            </div>
+            <div class="pa-timing">
+                {% for segment in timingSegments %}
+                    <span class="pa-timing__part is-{{ segment.tone }}" style="width: {{ segment.percent }}%" title="{{ segment.labelKey | trans }}: {{ segment.milliseconds | page_audit_ms }}"></span>
+                {% endfor %}
+            </div>
+            <div class="pa-timing__legend">
+                {% for segment in timingSegments %}
+                    <span><i class="pa-timing__swatch is-{{ segment.tone }}"></i>{{ segment.labelKey | trans }} <b>{{ segment.milliseconds | page_audit_ms }}</b></span>
+                {% endfor %}
+            </div>
+            {% if timingRows is not empty %}
+                <details class="pa-timing-details">
+                    <summary class="pa-btn pa-btn--sm">{{ 'page_audit.timing_details' | trans }}</summary>
+                    <div class="pa-table-wrap">
+                        <table class="pa-timing-table">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'page_audit.timing_table.phase' | trans }}</th>
+                                    <th class="pa-timing-table__track-cell">{{ 'page_audit.timing_table.waterfall' | trans }}</th>
+                                    <th class="pa-num">{{ 'page_audit.timing_table.start' | trans }}</th>
+                                    <th class="pa-num">{{ 'page_audit.timing_table.time' | trans }}</th>
+                                    <th class="pa-num">{{ 'page_audit.timing_table.share' | trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in timingRows %}
+                                    <tr>
+                                        <td>
+                                            <div class="pa-timing-table__label"><i class="pa-timing__swatch is-{{ row.tone }}"></i>{{ row.labelKey | trans }}</div>
+                                            <div class="pa-timing-table__help">{{ row.helpKey | trans }}</div>
+                                        </td>
+                                        <td class="pa-timing-table__track-cell">
+                                            <div class="pa-timing-table__track"><span class="is-{{ row.tone }}" style="left: {{ row.offsetPercent }}%; width: {{ row.percent }}%"></span></div>
+                                        </td>
+                                        <td class="pa-num pa-muted">{{ row.startMs | page_audit_ms }}</td>
+                                        <td class="pa-num"><b>{{ row.milliseconds | page_audit_ms }}</b></td>
+                                        <td class="pa-num pa-muted">{{ row.percent }} %</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td>{{ 'page_audit.timing_table.total' | trans }}</td>
+                                    <td class="pa-timing-table__track-cell"></td>
+                                    <td></td>
+                                    <td class="pa-num"><b>{{ page.totalMs | page_audit_ms }}</b></td>
+                                    <td class="pa-num pa-muted">100 %</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% if metrics.queryCount > 0 %}
+                        <p class="pa-timing-table__note">{{ 'page_audit.timing_table.sql' | trans({'%queries%': metrics.queryCount, '%time%': metrics.queryTimeMs | page_audit_ms}) }}</p>
+                    {% endif %}
+                </details>
+            {% endif %}
+        </section>
+    {% elseif not metrics %}
+        <div class="pa-alert pa-alert--warn">{{ 'page_audit.issue_help.no_metrics' | trans }}</div>
+    {% endif %}
+
+    <section class="pa-card">
+        <div class="pa-card__head">
+            <span class="pa-card__title">{{ 'page_audit.verdict' | trans }}</span>
+        </div>
+        {% if page.error %}
+            <div class="pa-alert pa-alert--bad" style="margin-bottom: 12px">{% include '@PageAudit/include/_error_text.html.twig' with {'error': page.error} %}</div>
+        {% endif %}
+        {% if page.issues is empty %}
+            <span class="pa-status"><i class="pa-dot pa-dot--ok"></i>{{ 'page_audit.all_good' | trans }}</span>
+        {% else %}
+            <ul class="pa-issues">
+                {% for issue in page.issues %}
+                    <li>
+                        <i class="pa-dot pa-dot--{{ issue.grade.tone }}"></i>
+                        <span class="pa-issues__name">{{ issue.type.transKey | trans }}</span>
+                        <span class="pa-issues__value">{{ issue.value }}{% if issue.limit %}<span class="pa-muted"> / {{ 'page_audit.limit' | trans }} {{ issue.limit }}</span>{% endif %}</span>
+                        <span class="pa-issues__help">{{ issue.type.helpKey | trans }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    {% if metrics and metrics.externalCalls is not empty %}
+        <section class="pa-card">
+            <div class="pa-card__head">
+                <span class="pa-card__title">{{ 'page_audit.issue.external_http' | trans }}</span>
+                <span class="pa-card__hint">{{ 'page_audit.external_help' | trans }}</span>
+            </div>
+            <pre class="pa-code">{{ metrics.externalCalls | join("\n") }}</pre>
+        </section>
+    {% endif %}
+
+    {% if metrics and metrics.simulatedEffects is not empty %}
+        <section class="pa-card">
+            <div class="pa-card__head">
+                <span class="pa-card__title">{{ 'page_audit.simulated_effects' | trans }}</span>
+                <span class="pa-card__hint">{{ 'page_audit.simulated_effects_help' | trans }}</span>
+            </div>
+            <pre class="pa-code">{{ metrics.simulatedEffects | join("\n") }}</pre>
+        </section>
+    {% endif %}
+
+    {% if page.requestBody or page.responseExcerpt %}
+        <section class="pa-card">
+            <div class="pa-card__head">
+                <span class="pa-card__title">{{ page.method }} · {{ page.source.transKey | trans }}</span>
+            </div>
+            <div class="pa-grid">
+                {% if page.requestBody %}
+                    <div class="pa-span-6">
+                        <p class="pa-sub" style="margin-bottom: 4px">{{ 'page_audit.request_body' | trans }}</p>
+                        <pre class="pa-code">{{ page.requestBody }}</pre>
+                    </div>
+                {% endif %}
+                {% if page.responseExcerpt %}
+                    <div class="pa-span-6">
+                        <p class="pa-sub" style="margin-bottom: 4px">{{ 'page_audit.response_excerpt' | trans }}</p>
+                        <pre class="pa-code">{{ page.responseExcerpt }}</pre>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if metrics and metrics.queries is not empty %}
+        <section class="pa-card pa-card--flush">
+            <div class="pa-card__head">
+                <span class="pa-card__title">{{ 'page_audit.sql' | trans }}</span>
+                <span class="pa-card__hint">{{ 'page_audit.sql_help' | trans }}</span>
+            </div>
+            <div class="pa-table-wrap">
+                <table class="pa-table">
+                    <thead>
+                        <tr>
+                            <th class="pa-num">{{ 'page_audit.count' | trans }}</th>
+                            <th class="pa-num">{{ 'page_audit.total' | trans }}</th>
+                            <th class="pa-num">{{ 'page_audit.max' | trans }}</th>
+                            <th>SQL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for query in metrics.queries %}
+                            <tr>
+                                <td class="pa-num{{ query.count >= thresholds.repeatCritical ? ' pa-t-bad' : (query.count >= thresholds.repeatWarning ? ' pa-t-warn' : '') }}">{{ query.count }}×</td>
+                                <td class="pa-num">{{ query.totalMs | page_audit_ms }}</td>
+                                <td class="pa-num{{ query.maxMs >= thresholds.slowQueryMs ? ' pa-t-bad' : '' }}">{{ query.maxMs | page_audit_ms }}</td>
+                                <td class="pa-sql"><div class="pa-clamp" data-page-audit-clamp data-page-audit-more="{{ 'page_audit.show_more' | trans }}">{{ query.sql | page_audit_sql }}</div></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

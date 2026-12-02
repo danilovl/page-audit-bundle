@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale | default('en') }}" data-pa-theme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ 'page_audit.title' | trans }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ page_audit_asset('page-audit.css') }}">
+    <script src="{{ page_audit_asset('page-audit.js') }}" defer></script>
+</head>
+<body class="pa-standalone">
+    <main class="pa">
+        {% block page_audit_content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+page_audit_list:
+  path: /
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::list
+  methods: [ GET ]
+
+page_audit_start:
+  path: /start
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::start
+  methods: [ POST ]
+
+page_audit_clear:
+  path: /clear
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::clear
+  methods: [ POST ]
+
+page_audit_reset:
+  path: /reset
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::reset
+  methods: [ POST ]
+
+page_audit_delete_selected:
+  path: /delete-selected
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::deleteSelected
+  methods: [ POST ]
+
+page_audit_show:
+  path: /{id}
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::show
+  requirements:
+    id: '[a-f0-9]{24}'
+  methods: [ GET ]
+
+page_audit_status:
+  path: /{id}/status
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::status
+  requirements:
+    id: '[a-f0-9]{24}'
+  methods: [ GET ]
+
+page_audit_page:
+  path: /{id}/pages/{index}
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::page
+  requirements:
+    id: '[a-f0-9]{24}'
+    index: '\d+'
+  methods: [ GET ]
+
+page_audit_cancel:
+  path: /{id}/cancel
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::cancel
+  requirements:
+    id: '[a-f0-9]{24}'
+  methods: [ POST ]
+
+page_audit_resume:
+  path: /{id}/resume
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::resume
+  requirements:
+    id: '[a-f0-9]{24}'
+  methods: [ POST ]
+
+page_audit_delete:
+  path: /{id}/delete
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::delete
+  requirements:
+    id: '[a-f0-9]{24}'
+  methods: [ POST ]
+
+page_audit_tick:
+  path: /{id}/tick
+  defaults:
+    _controller: Danilovl\PageAuditBundle\Controller\PageAuditController::tick
+  requirements:
+    id: '[a-f0-9]{24}'
+  methods: [ POST ]
