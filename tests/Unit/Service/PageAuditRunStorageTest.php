@@ -81,11 +81,12 @@ class PageAuditRunStorageTest extends TestCase
     public function testListIdsKeepsOnlyStrings(): void
     {
         $item = $this->cachePool->getItem(PageAuditConstant::CACHE_RUN_LIST);
-        $item->set([
+        $runIds = [
             'run-1',
             5,
             'run-2'
-        ]);
+        ];
+        $item->set($runIds);
         $this->cachePool->save($item);
 
         $ids = $this->storage->listIds();

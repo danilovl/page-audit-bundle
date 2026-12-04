@@ -9,10 +9,11 @@ class PageAuditInputFieldsTest extends TestCase
 {
     public function testHasAndCandidates(): void
     {
-        $fields = new PageAuditInputFields([
+        $fieldsData = [
             'page' => ['1', '2'],
             'search' => []
-        ]);
+        ];
+        $fields = new PageAuditInputFields($fieldsData);
 
         $this->assertTrue($fields->has('page'));
         $this->assertTrue($fields->has('search'));
@@ -23,9 +24,10 @@ class PageAuditInputFieldsTest extends TestCase
 
     public function testWithReturnsNewInstance(): void
     {
-        $fields = new PageAuditInputFields([
+        $fieldsData = [
             'page' => ['1']
-        ]);
+        ];
+        $fields = new PageAuditInputFields($fieldsData);
 
         $changed = $fields->with('page', ['5']);
 
@@ -35,14 +37,16 @@ class PageAuditInputFieldsTest extends TestCase
 
     public function testMergePrefersOther(): void
     {
-        $fields = new PageAuditInputFields([
+        $fieldsData = [
             'page' => ['1'],
             'sort' => ['name']
-        ]);
-        $other = new PageAuditInputFields([
+        ];
+        $fields = new PageAuditInputFields($fieldsData);
+        $otherData = [
             'page' => ['2'],
             'limit' => ['10']
-        ]);
+        ];
+        $other = new PageAuditInputFields($otherData);
 
         $merged = $fields->merge($other);
 

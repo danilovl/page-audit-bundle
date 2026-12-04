@@ -2,7 +2,6 @@
 
 namespace Danilovl\PageAuditBundle\Service;
 
-use Danilovl\PageAuditBundle\DTO\PageAuditSettings;
 use Danilovl\PageAuditBundle\DTO\{
     PageAuditDatabaseTarget,
     PageAuditIsolationChoice,
@@ -10,7 +9,8 @@ use Danilovl\PageAuditBundle\DTO\{
     PageAuditIsolationGroup,
     PageAuditIsolationModes,
     PageAuditIsolationSettings,
-    PageAuditRun
+    PageAuditRun,
+    PageAuditSettings
 };
 use Danilovl\PageAuditBundle\Isolation\Integration\PageAuditElasticsearch;
 use Danilovl\PageAuditBundle\Enum\PageAuditIsolationKey;

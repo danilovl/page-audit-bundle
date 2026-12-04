@@ -165,9 +165,11 @@ class PageAuditSqliteSandboxDriverTest extends KernelTestCase
 
     private function connect(string $path): Connection
     {
-        return DriverManager::getConnection([
+        $connectionParams = [
             'driver' => 'pdo_sqlite',
             'path' => $path
-        ]);
+        ];
+
+        return DriverManager::getConnection($connectionParams);
     }
 }

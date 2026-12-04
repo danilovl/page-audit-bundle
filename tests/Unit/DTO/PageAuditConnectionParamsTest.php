@@ -9,11 +9,12 @@ class PageAuditConnectionParamsTest extends TestCase
 {
     public function testServerDatabase(): void
     {
-        $params = new PageAuditConnectionParams([
+        $paramsData = [
             'driver' => 'pdo_mysql',
             'host' => 'mysql',
             'dbname' => 'app_test'
-        ]);
+        ];
+        $params = new PageAuditConnectionParams($paramsData);
 
         $this->assertSame('pdo_mysql', $params->getDriver());
         $this->assertSame('app_test', $params->getDatabase());
@@ -38,11 +39,12 @@ class PageAuditConnectionParamsTest extends TestCase
 
     public function testWithDatabaseSetsDbname(): void
     {
-        $params = new PageAuditConnectionParams([
+        $paramsData = [
             'driver' => 'pdo_mysql',
             'host' => 'mysql',
             'dbname' => 'app_test'
-        ]);
+        ];
+        $params = new PageAuditConnectionParams($paramsData);
 
         $changed = $params->withDatabase('app_test_page_audit');
 
@@ -55,11 +57,12 @@ class PageAuditConnectionParamsTest extends TestCase
 
     public function testWithDatabaseSetsPath(): void
     {
-        $params = new PageAuditConnectionParams([
+        $paramsData = [
             'driver' => 'pdo_sqlite',
             'path' => '/data/app.db',
             'memory' => false
-        ]);
+        ];
+        $params = new PageAuditConnectionParams($paramsData);
 
         $changed = $params->withDatabase('/data/app_page_audit.db');
 

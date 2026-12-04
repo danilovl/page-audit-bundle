@@ -240,72 +240,77 @@ class PageAuditRunViewFactoryTest extends TestCase
     private function createRun(): PageAuditRun
     {
         $statusIssue = new PageAuditIssue(PageAuditIssueType::STATUS, PageAuditGrade::CRITICAL, '500');
+        $productListPage = $this->createPage(
+            index: 0,
+            url: '/products',
+            route: 'product_list',
+            totalMs: 400.0,
+            serverMs: 30.0,
+            queryCount: 10,
+            queryTimeMs: 9.0,
+            maxQueryRepeat: 2,
+            memoryPeakBytes: 300,
+            sizeBytes: 300
+        );
+        $productShowPage = $this->createPage(
+            index: 1,
+            url: '/products/1',
+            route: 'product_show',
+            totalMs: 100.0,
+            serverMs: 90.0,
+            queryCount: 5,
+            queryTimeMs: 5.0,
+            maxQueryRepeat: 1,
+            memoryPeakBytes: 400,
+            sizeBytes: 200
+        );
+        $orderListPage = $this->createPage(
+            index: 2,
+            url: '/orders',
+            route: 'order_list',
+            totalMs: 300.0,
+            serverMs: 20.0,
+            queryCount: 40,
+            queryTimeMs: 4.0,
+            memoryPeakBytes: 500,
+            sizeBytes: 100,
+            grade: PageAuditGrade::WARNING
+        );
+        $orderCreatePage = $this->createPage(
+            index: 3,
+            url: '/orders/new',
+            route: 'order_create',
+            method: 'POST',
+            statusCode: 500,
+            totalMs: 900.0,
+            serverMs: 10.0,
+            queryCount: 1,
+            queryTimeMs: 7.0,
+            maxQueryRepeat: 3,
+            memoryPeakBytes: 200,
+            sizeBytes: 900,
+            grade: PageAuditGrade::CRITICAL,
+            issues: [$statusIssue]
+        );
+        $apiOrderListPage = $this->createPage(
+            index: 4,
+            url: '/api/orders',
+            route: 'api_order_list',
+            type: PageAuditPageType::API,
+            totalMs: 200.0,
+            serverMs: 5.0,
+            queryTimeMs: 1.0,
+            maxQueryRepeat: 9,
+            memoryPeakBytes: 100,
+            sizeBytes: 800,
+            grade: PageAuditGrade::WARNING
+        );
         $pages = [
-            $this->createPage(
-                index: 0,
-                url: '/products',
-                route: 'product_list',
-                totalMs: 400.0,
-                serverMs: 30.0,
-                queryCount: 10,
-                queryTimeMs: 9.0,
-                maxQueryRepeat: 2,
-                memoryPeakBytes: 300,
-                sizeBytes: 300
-            ),
-            $this->createPage(
-                index: 1,
-                url: '/products/1',
-                route: 'product_show',
-                totalMs: 100.0,
-                serverMs: 90.0,
-                queryCount: 5,
-                queryTimeMs: 5.0,
-                maxQueryRepeat: 1,
-                memoryPeakBytes: 400,
-                sizeBytes: 200
-            ),
-            $this->createPage(
-                index: 2,
-                url: '/orders',
-                route: 'order_list',
-                totalMs: 300.0,
-                serverMs: 20.0,
-                queryCount: 40,
-                queryTimeMs: 4.0,
-                memoryPeakBytes: 500,
-                sizeBytes: 100,
-                grade: PageAuditGrade::WARNING
-            ),
-            $this->createPage(
-                index: 3,
-                url: '/orders/new',
-                route: 'order_create',
-                method: 'POST',
-                statusCode: 500,
-                totalMs: 900.0,
-                serverMs: 10.0,
-                queryCount: 1,
-                queryTimeMs: 7.0,
-                maxQueryRepeat: 3,
-                memoryPeakBytes: 200,
-                sizeBytes: 900,
-                grade: PageAuditGrade::CRITICAL,
-                issues: [$statusIssue]
-            ),
-            $this->createPage(
-                index: 4,
-                url: '/api/orders',
-                route: 'api_order_list',
-                type: PageAuditPageType::API,
-                totalMs: 200.0,
-                serverMs: 5.0,
-                queryTimeMs: 1.0,
-                maxQueryRepeat: 9,
-                memoryPeakBytes: 100,
-                sizeBytes: 800,
-                grade: PageAuditGrade::WARNING
-            )
+            $productListPage,
+            $productShowPage,
+            $orderListPage,
+            $orderCreatePage,
+            $apiOrderListPage
         ];
 
         $createdAt = new DateTimeImmutable('2026-01-01 10:00:00');

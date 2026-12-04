@@ -42,10 +42,11 @@ class PageAuditIsolationServiceTest extends TestCase
 
     public function testIntegrationComponents(): void
     {
-        $settings = $this->createSettings([
+        $config = [
             'block_external_http' => false,
             'sandbox_request_attributes' => ['_audit' => true]
-        ]);
+        ];
+        $settings = $this->createSettings($config);
         $integrations = [
             PageAuditIsolationService::INTEGRATION_MESSENGER,
             PageAuditIsolationService::INTEGRATION_MAILER,
@@ -74,14 +75,15 @@ class PageAuditIsolationServiceTest extends TestCase
 
     public function testComponentUsesConfiguredMode(): void
     {
-        $settings = $this->createSettings([
+        $config = [
             'isolation' => [
                 'services' => [
                     'doctrine_cache' => 'dsn',
                     'doctrine_cache_dsn' => 'redis://localhost'
                 ]
             ]
-        ]);
+        ];
+        $settings = $this->createSettings($config);
         $service = new PageAuditIsolationService($settings);
 
         $components = $service->components();
@@ -94,11 +96,12 @@ class PageAuditIsolationServiceTest extends TestCase
 
     public function testComponentIgnoresInvalidMode(): void
     {
-        $settings = $this->createSettings([
+        $config = [
             'isolation' => [
                 'services' => ['doctrine_cache' => 'unknown']
             ]
-        ]);
+        ];
+        $settings = $this->createSettings($config);
         $service = new PageAuditIsolationService($settings);
 
         $components = $service->components();
@@ -124,11 +127,12 @@ class PageAuditIsolationServiceTest extends TestCase
     public function testTransportNamesAreSorted(): void
     {
         $settings = $this->createSettings();
-        $transports = new ServiceLocator([
+        $transportFactories = [
             'sync' => static fn (): stdClass => new stdClass,
             'async' => static fn (): stdClass => new stdClass,
             'failed' => static fn (): stdClass => new stdClass
-        ]);
+        ];
+        $transports = new ServiceLocator($transportFactories);
         $service = new PageAuditIsolationService(
             settings: $settings,
             transports: $transports
@@ -164,12 +168,13 @@ class PageAuditIsolationServiceTest extends TestCase
 
     public function testResolveAllowsHttpWhenNotBlocked(): void
     {
-        $settings = $this->createSettings([
+        $config = [
             'block_external_http' => false,
             'isolation' => [
                 'services' => ['http_allow_hosts' => 'mercure']
             ]
-        ]);
+        ];
+        $settings = $this->createSettings($config);
         $service = new PageAuditIsolationService($settings);
         $choice = new PageAuditIsolationChoice;
 
@@ -181,11 +186,12 @@ class PageAuditIsolationServiceTest extends TestCase
 
     public function testAutoModeIgnoresConfiguredServices(): void
     {
-        $settings = $this->createSettings([
+        $config = [
             'isolation' => [
                 'services' => ['messenger' => 'drop']
             ]
-        ]);
+        ];
+        $settings = $this->createSettings($config);
         $service = new PageAuditIsolationService($settings);
         $overrides = new PageAuditIsolationModes(['messenger' => 'real']);
         $choice = new PageAuditIsolationChoice(overrides: $overrides);
@@ -197,7 +203,7 @@ class PageAuditIsolationServiceTest extends TestCase
 
     public function testManualModeMergesValidModes(): void
     {
-        $settings = $this->createSettings([
+        $config = [
             'isolation' => [
                 'mode' => 'manual',
                 'services' => [
@@ -206,13 +212,15 @@ class PageAuditIsolationServiceTest extends TestCase
                     'mailer_dsn' => 'smtp://mailpit'
                 ]
             ]
-        ]);
+        ];
+        $settings = $this->createSettings($config);
         $service = new PageAuditIsolationService($settings);
-        $overrides = new PageAuditIsolationModes([
+        $overridesData = [
             'http' => 'allow',
             'aws' => 'nonsense',
             'unknown' => 'value'
-        ]);
+        ];
+        $overrides = new PageAuditIsolationModes($overridesData);
         $choice = new PageAuditIsolationChoice(overrides: $overrides);
 
         $modes = $service->resolve($choice);
@@ -227,7 +235,7 @@ class PageAuditIsolationServiceTest extends TestCase
 
     public function testProfileModesApplyInAutoMode(): void
     {
-        $settings = $this->createSettings([
+        $config = [
             'isolation' => [
                 'profiles' => [
                     'staging' => [
@@ -236,7 +244,8 @@ class PageAuditIsolationServiceTest extends TestCase
                     ]
                 ]
             ]
-        ]);
+        ];
+        $settings = $this->createSettings($config);
         $service = new PageAuditIsolationService($settings);
         $choice = new PageAuditIsolationChoice(profile: 'staging');
 

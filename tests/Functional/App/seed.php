@@ -17,37 +17,42 @@ if (!$connection instanceof Doctrine\DBAL\Connection) {
     throw new RuntimeException('The DBAL connection is not available.');
 }
 
-$hasherFactory = new Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory([
+$hasherConfig = [
     'common' => ['algorithm' => 'auto']
-]);
+];
+$hasherFactory = new Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory($hasherConfig);
 $hasher = $hasherFactory->getPasswordHasher('common');
 $passwordHash = $hasher->hash('secret');
-$connection->insert('app_user', [
+$adminUser = [
     'email' => 'admin@example.com',
     'password' => $passwordHash,
     'roles' => '["ROLE_ADMIN"]'
-]);
-$connection->insert('app_user', [
+];
+$connection->insert('app_user', $adminUser);
+$otherUser = [
     'email' => 'other@example.com',
     'password' => $passwordHash,
     'roles' => '[]'
-]);
+];
+$connection->insert('app_user', $otherUser);
 foreach (['Food', 'Drinks'] as $name) {
     $connection->insert('category', ['name' => $name]);
 }
 
-$connection->insert('product', [
+$appleProduct = [
     'name' => 'Apple',
     'price' => 1.5,
     'archived' => 0,
     'category_id' => 1,
     'owner_id' => 1
-]);
-$connection->insert('product', [
+];
+$connection->insert('product', $appleProduct);
+$waterProduct = [
     'name' => 'Water',
     'price' => 0.8,
     'archived' => 0,
     'category_id' => 2,
     'owner_id' => 2
-]);
+];
+$connection->insert('product', $waterProduct);
 echo "seeded\n";

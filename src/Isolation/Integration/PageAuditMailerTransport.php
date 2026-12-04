@@ -3,9 +3,12 @@
 namespace Danilovl\PageAuditBundle\Isolation\Integration;
 
 use Danilovl\PageAuditBundle\Service\PageAuditCollector;
-use Symfony\Component\Mailer\{Envelope, SentMessage};
 use Danilovl\PageAuditBundle\Enum\PageAuditIsolationKey;
-use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Mailer\{
+    Envelope,
+    SentMessage,
+    Transport
+};
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\{
     Address,

@@ -33,7 +33,7 @@
     "require-dev": {
         "aws/aws-sdk-php": "^3.279",
         "danilovl/hashids-bundle": "^2.0",
-        "danilovl/phpstan-rules": "^0.0.4",
+        "danilovl/phpstan-rules": "^0.0.5",
         "friendsofphp/php-cs-fixer": "^3.92.5",
         "lexik/jwt-authentication-bundle": "^3.1",
         "phpstan/extension-installer": "^1.4.3",

@@ -36,12 +36,13 @@ class PageAuditFormTypeExtensionTest extends KernelTestCase
         $this->startCollector();
         $form = $this->createForm();
 
-        $form->submit([
+        $submittedData = [
             'name' => '',
             'address' => [
                 'city' => 'Prague-Prague'
             ]
-        ]);
+        ];
+        $form->submit($submittedData);
 
         $formErrors = $this->collector->finish(null, null)->formErrors;
         $expectedErrors = [
@@ -56,10 +57,11 @@ class PageAuditFormTypeExtensionTest extends KernelTestCase
         $this->startCollector();
         $form = $this->createForm();
 
-        $form->submit([
+        $submittedData = [
             'name' => 'Apple',
             'unknown' => 'value'
-        ]);
+        ];
+        $form->submit($submittedData);
 
         $formErrors = $this->collector->finish(null, null)->formErrors;
         $this->assertSame(['product: This form should not contain extra fields.'], $formErrors);
@@ -102,13 +104,15 @@ class PageAuditFormTypeExtensionTest extends KernelTestCase
         $this->assertInstanceOf(FormFactoryInterface::class, $formFactory);
         $options = ['csrf_protection' => false];
         $builder = $formFactory->createNamedBuilder('product', FormType::class, null, $options);
-        $builder->add('name', TextType::class, [
+        $nameOptions = [
             'constraints' => [new NotBlank]
-        ]);
+        ];
+        $builder->add('name', TextType::class, $nameOptions);
         $addressBuilder = $formFactory->createNamedBuilder('address', FormType::class, null, ['auto_initialize' => false]);
-        $addressBuilder->add('city', TextType::class, [
+        $cityOptions = [
             'constraints' => [new Length(max: 5)]
-        ]);
+        ];
+        $addressBuilder->add('city', TextType::class, $cityOptions);
         $builder->add($addressBuilder);
 
         return $builder->getForm();

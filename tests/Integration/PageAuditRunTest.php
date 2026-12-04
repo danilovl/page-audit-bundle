@@ -50,11 +50,12 @@ class PageAuditRunTest extends TestCase
     ): void {
         $this->prepareApplication($environment);
         $baseUrl = $this->startServer($environment);
-        $this->runConsole($environment, [
+        $consoleArguments = [
             'page-audit:run',
             '--user=' . self::ADMIN_EMAIL,
             '--base-url=' . $baseUrl
-        ]);
+        ];
+        $this->runConsole($environment, $consoleArguments);
 
         $_SERVER['SHELL_VERBOSITY'] = -1;
         $kernel = new Kernel($environment, true);

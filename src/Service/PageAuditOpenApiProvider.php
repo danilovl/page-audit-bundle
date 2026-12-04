@@ -2,12 +2,12 @@
 
 namespace Danilovl\PageAuditBundle\Service;
 
-use Danilovl\PageAuditBundle\DTO\PageAuditSettings;
 use Danilovl\PageAuditBundle\DTO\{
     PageAuditCredentials,
     PageAuditOpenApi,
     PageAuditQueueItem,
-    PageAuditRun
+    PageAuditRun,
+    PageAuditSettings
 };
 use Danilovl\PageAuditBundle\Enum\{
     PageAuditPageType,

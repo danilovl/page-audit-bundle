@@ -201,34 +201,39 @@ trait PageAuditFixtureTrait
         $manyQueriesIssue = new PageAuditIssue(PageAuditIssueType::MANY_QUERIES, PageAuditGrade::WARNING, '40');
         $statusIssue = new PageAuditIssue(PageAuditIssueType::STATUS, PageAuditGrade::CRITICAL, '500');
 
+        $productListPage = $this->createPage(index: 0, url: '/products', route: 'product_list', totalMs: 120.0);
+        $apiProductListPage = $this->createPage(
+            index: 1,
+            url: '/api/products',
+            route: 'api_product_list',
+            type: PageAuditPageType::API,
+            grade: PageAuditGrade::WARNING,
+            totalMs: 800.0,
+            issues: [$manyQueriesIssue]
+        );
+        $productNewPage = $this->createPage(
+            index: 2,
+            url: '/products/new',
+            route: 'product_new',
+            method: 'POST',
+            statusCode: 302,
+            totalMs: 300.0
+        );
+        $brokenPage = $this->createPage(
+            index: 3,
+            url: '/broken',
+            route: 'broken',
+            statusCode: 500,
+            grade: PageAuditGrade::CRITICAL,
+            totalMs: 50.0,
+            issues: [$statusIssue]
+        );
+
         return [
-            $this->createPage(index: 0, url: '/products', route: 'product_list', totalMs: 120.0),
-            $this->createPage(
-                index: 1,
-                url: '/api/products',
-                route: 'api_product_list',
-                type: PageAuditPageType::API,
-                grade: PageAuditGrade::WARNING,
-                totalMs: 800.0,
-                issues: [$manyQueriesIssue]
-            ),
-            $this->createPage(
-                index: 2,
-                url: '/products/new',
-                route: 'product_new',
-                method: 'POST',
-                statusCode: 302,
-                totalMs: 300.0
-            ),
-            $this->createPage(
-                index: 3,
-                url: '/broken',
-                route: 'broken',
-                statusCode: 500,
-                grade: PageAuditGrade::CRITICAL,
-                totalMs: 50.0,
-                issues: [$statusIssue]
-            )
+            $productListPage,
+            $apiProductListPage,
+            $productNewPage,
+            $brokenPage
         ];
     }
 
@@ -240,20 +245,22 @@ trait PageAuditFixtureTrait
         ];
 
         foreach ($users as $email => $roles) {
-            $connection->insert('app_user', [
+            $user = [
                 'email' => $email,
                 'password' => 'not-used',
                 'roles' => $roles
-            ]);
+            ];
+            $connection->insert('app_user', $user);
         }
 
         $connection->insert('category', ['name' => 'Food']);
-        $connection->insert('product', [
+        $appleProduct = [
             'name' => 'Apple',
             'price' => 1.5,
             'archived' => 0,
             'category_id' => 1,
             'owner_id' => 1
-        ]);
+        ];
+        $connection->insert('product', $appleProduct);
     }
 }

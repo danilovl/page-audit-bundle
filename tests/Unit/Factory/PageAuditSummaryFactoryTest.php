@@ -82,25 +82,27 @@ class PageAuditSummaryFactoryTest extends TestCase
 
     public function testTotalsAndAverages(): void
     {
+        $firstPage = $this->createPage(
+            index: 0,
+            serverMs: 30.0,
+            queryCount: 10,
+            queryTimeMs: 5.25,
+            repeatedQueryCount: 3,
+            memoryPeakBytes: 1_000,
+            sizeBytes: 300
+        );
+        $secondPage = $this->createPage(
+            index: 1,
+            serverMs: 10.0,
+            queryCount: 5,
+            queryTimeMs: 2.5,
+            repeatedQueryCount: 1,
+            memoryPeakBytes: 3_001,
+            sizeBytes: 101
+        );
         $pages = [
-            $this->createPage(
-                index: 0,
-                serverMs: 30.0,
-                queryCount: 10,
-                queryTimeMs: 5.25,
-                repeatedQueryCount: 3,
-                memoryPeakBytes: 1_000,
-                sizeBytes: 300
-            ),
-            $this->createPage(
-                index: 1,
-                serverMs: 10.0,
-                queryCount: 5,
-                queryTimeMs: 2.5,
-                repeatedQueryCount: 1,
-                memoryPeakBytes: 3_001,
-                sizeBytes: 101
-            )
+            $firstPage,
+            $secondPage
         ];
 
         $summary = $this->factory->create($pages);

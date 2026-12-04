@@ -327,11 +327,12 @@ class PageAuditFormFillerTest extends TestCase
         $filler = $this->createFiller();
         $run = $this->createRun();
         $item = $this->createItem(body: 'product%5Bname%5D=x');
-        $metrics = $this->createMetrics([
+        $metricsData = [
             'product.name: Too short.',
             'product.category: Required.',
             'product.tags: Required.'
-        ]);
+        ];
+        $metrics = $this->createMetrics($metricsData);
 
         $missing = $filler->missingChoices($run, $item, $metrics, self::FORM_HTML);
 

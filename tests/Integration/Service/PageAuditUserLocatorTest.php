@@ -24,11 +24,12 @@ class PageAuditUserLocatorTest extends PageAuditKernelTestCase
 
     public function testRolesSkipServiceRoles(): void
     {
-        $this->connection()->insert('app_user', [
+        $editorUser = [
             'email' => 'editor@example.com',
             'password' => 'hash',
             'roles' => '["ROLE_USER", "ROLE_EDITOR", "ROLE_ADMIN"]'
-        ]);
+        ];
+        $this->connection()->insert('app_user', $editorUser);
         $roles = $this->userLocator->roles();
 
         $this->assertSame(['ROLE_ADMIN', 'ROLE_EDITOR'], $roles);
@@ -53,23 +54,26 @@ class PageAuditUserLocatorTest extends PageAuditKernelTestCase
     public function testRoleUserWithMostRecordsWins(): void
     {
         $connection = $this->connection();
-        $connection->insert('app_user', [
+        $busyUser = [
             'email' => 'busy@example.com',
             'password' => 'hash',
             'roles' => '["ROLE_ADMIN"]'
-        ]);
-        $connection->insert('product', [
+        ];
+        $connection->insert('app_user', $busyUser);
+        $pearProduct = [
             'name' => 'Pear',
             'price' => 2.0,
             'archived' => 0,
             'owner_id' => 3
-        ]);
-        $connection->insert('product', [
+        ];
+        $connection->insert('product', $pearProduct);
+        $plumProduct = [
             'name' => 'Plum',
             'price' => 2.0,
             'archived' => 0,
             'owner_id' => 3
-        ]);
+        ];
+        $connection->insert('product', $plumProduct);
         $this->createSandbox();
         $run = $this->createRun('ROLE_ADMIN', null);
 

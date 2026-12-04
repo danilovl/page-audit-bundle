@@ -11,10 +11,10 @@ use Danilovl\PageAuditBundle\Tests\Unit\Support\{
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 use Twig\RuntimeLoader\FactoryRuntimeLoader;
 use Twig\{
+    Environment,
     TwigFilter,
     TwigFunction
 };

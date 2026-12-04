@@ -2,11 +2,11 @@
 
 namespace Danilovl\PageAuditBundle\Service;
 
-use Danilovl\PageAuditBundle\DTO\PageAuditSettings;
 use Danilovl\PageAuditBundle\DTO\{
     PageAuditConnectionParams,
     PageAuditDatabase,
-    PageAuditDatabaseTarget
+    PageAuditDatabaseTarget,
+    PageAuditSettings
 };
 use Danilovl\PageAuditBundle\Helper\PageAuditDatabaseHelper;
 use Doctrine\DBAL\{

@@ -150,10 +150,11 @@ class PageAuditWebServiceTest extends TestCase
 
     private function createService(string $grantedRole = 'ROLE_ADMIN'): PageAuditWebService
     {
-        $loader = new ArrayLoader([
+        $templates = [
             'page.html.twig' => '{{ title }}',
             '@PageAudit/include/_storage.html.twig' => '{{ storage.reportCount }} report, {{ storage.cleanedCount }} cleaned'
-        ]);
+        ];
+        $loader = new ArrayLoader($templates);
         $twig = new Environment($loader);
 
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);

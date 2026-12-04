@@ -46,9 +46,10 @@ class PageAuditCollectorTest extends PageAuditKernelTestCase
     public function testStartActivatesCollector(): void
     {
         $sandboxParams = new PageAuditConnectionParams(['path' => '/tmp/sandbox.db']);
-        $isolation = new PageAuditIsolationModes([
+        $isolationData = [
             PageAuditIsolationKey::MAILER->value => PageAuditIsolationKey::MODE_REAL
-        ]);
+        ];
+        $isolation = new PageAuditIsolationModes($isolationData);
 
         $this->collector->start('request-id', microtime(true), $sandboxParams, self::ADMIN_EMAIL, $isolation);
         $mailerMode = $this->collector->mode(PageAuditIsolationKey::MAILER);

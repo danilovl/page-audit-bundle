@@ -72,10 +72,11 @@ class PageAuditDatabaseRegistryTest extends PageAuditKernelTestCase
     public function testOtherDriverIsNotApplication(): void
     {
         $registry = $this->service(PageAuditDatabaseRegistry::class);
-        $params = new PageAuditConnectionParams([
+        $paramsData = [
             'driver' => 'pdo_mysql',
             'dbname' => 'shop_test'
-        ]);
+        ];
+        $params = new PageAuditConnectionParams($paramsData);
         $target = new PageAuditDatabaseTarget(
             reference: 'db:shop_test',
             name: 'shop_test',

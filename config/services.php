@@ -3,7 +3,10 @@
 use Danilovl\PageAuditBundle\Controller\PageAuditController;
 use Danilovl\PageAuditBundle\HttpClient\PageAuditExternalHttpClient;
 use Danilovl\HashidsBundle\Interfaces\HashidsServiceInterface;
-use Danilovl\PageAuditBundle\Encoder\{PageAuditParameterEncoderInterface, PageAuditTwigEncoder};
+use Danilovl\PageAuditBundle\Encoder\{
+    PageAuditParameterEncoderInterface,
+    PageAuditTwigEncoder
+};
 use Danilovl\PageAuditBundle\Isolation\Integration\{
     PageAuditElasticsearch,
     PageAuditHashidsEncoder,
@@ -11,9 +14,9 @@ use Danilovl\PageAuditBundle\Isolation\Integration\{
     PageAuditSqidsEncoder
 };
 use Danilovl\PageAuditBundle\Isolation\PageAuditSendersLocator;
-use Danilovl\PageAuditBundle\Service\PageAuditIsolationService;
 use Danilovl\PageAuditBundle\Service\{
     PageAuditHttpExecutor,
+    PageAuditIsolationService,
     PageAuditMetricsStorage,
     PageAuditRequester,
     PageAuditRunStorage

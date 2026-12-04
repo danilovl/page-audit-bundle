@@ -29,23 +29,27 @@ class ProductType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $nameOptions = [
+            'constraints' => [
+                new NotBlank,
+                new Length(min: 3)
+            ]
+        ];
+        $priceOptions = [
+            'constraints' => [
+                new NotBlank,
+                new Positive
+            ]
+        ];
+        $categoryOptions = [
+            'class' => Category::class,
+            'choice_label' => 'name'
+        ];
+
         $builder
-            ->add('name', TextType::class, [
-                'constraints' => [
-                    new NotBlank,
-                    new Length(min: 3)
-                ]
-            ])
-            ->add('price', NumberType::class, [
-                'constraints' => [
-                    new NotBlank,
-                    new Positive
-                ]
-            ])
-            ->add('category', EntityType::class, [
-                'class' => Category::class,
-                'choice_label' => 'name'
-            ]);
+            ->add('name', TextType::class, $nameOptions)
+            ->add('price', NumberType::class, $priceOptions)
+            ->add('category', EntityType::class, $categoryOptions);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

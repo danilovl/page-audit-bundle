@@ -149,11 +149,12 @@ class PageAuditDbalMiddlewareTest extends PageAuditKernelTestCase
     private function insertSandboxProduct(PageAuditConnectionParams $sandboxParams): void
     {
         $sandboxConnection = DriverManager::getConnection($sandboxParams->params);
-        $sandboxConnection->insert('product', [
+        $sandboxOnlyProduct = [
             'name' => 'Sandbox only',
             'price' => 3.0,
             'archived' => 0
-        ]);
+        ];
+        $sandboxConnection->insert('product', $sandboxOnlyProduct);
         $sandboxConnection->close();
     }
 }

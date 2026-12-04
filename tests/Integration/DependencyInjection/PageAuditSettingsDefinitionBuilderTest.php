@@ -18,7 +18,7 @@ class PageAuditSettingsDefinitionBuilderTest extends KernelTestCase
 {
     public function testScalarValuesAreMapped(): void
     {
-        $settings = $this->buildSettings([
+        $config = [
             'base_url' => 'https://example.com',
             'role' => 'ROLE_AUDITOR',
             'transport' => 'audit',
@@ -27,7 +27,8 @@ class PageAuditSettingsDefinitionBuilderTest extends KernelTestCase
             'concurrency' => 4,
             'block_external_http' => false,
             'console_path' => 'bin/console'
-        ]);
+        ];
+        $settings = $this->buildSettings($config);
 
         $this->assertSame('https://example.com', $settings->baseUrl);
         $this->assertSame('ROLE_AUDITOR', $settings->role);
@@ -41,13 +42,14 @@ class PageAuditSettingsDefinitionBuilderTest extends KernelTestCase
 
     public function testThresholdUnitsAreConverted(): void
     {
-        $settings = $this->buildSettings([
+        $config = [
             'thresholds' => [
                 'memory_warning_mb' => 4,
                 'size_critical_kb' => 3,
                 'query_warning' => 7
             ]
-        ]);
+        ];
+        $settings = $this->buildSettings($config);
         $thresholds = $settings->thresholds;
 
         $this->assertSame(4_194_304, $thresholds->memoryWarningBytes);
@@ -58,13 +60,14 @@ class PageAuditSettingsDefinitionBuilderTest extends KernelTestCase
 
     public function testSkipRoutesExtendDefaults(): void
     {
-        $settings = $this->buildSettings([
+        $config = [
             'skip_routes' => ['~^admin_~'],
             'simulation' => [
                 'skip_routes' => '~^export_~',
                 'delete_routes' => ['~_wipe$~']
             ]
-        ]);
+        ];
+        $settings = $this->buildSettings($config);
         $skipRoutes = $settings->skipRoutes;
         $lastSkipRoute = end($skipRoutes);
 
@@ -77,18 +80,19 @@ class PageAuditSettingsDefinitionBuilderTest extends KernelTestCase
 
     public function testHeuristicSkipRoutesCanBeReplaced(): void
     {
-        $settings = $this->buildSettings([
+        $config = [
             'heuristics' => [
                 'skip_routes' => ['~^only_~']
             ]
-        ]);
+        ];
+        $settings = $this->buildSettings($config);
 
         $this->assertSame(['~^only_~'], $settings->skipRoutes);
     }
 
     public function testDatabasesAreMapped(): void
     {
-        $settings = $this->buildSettings([
+        $config = [
             'simulation' => [
                 'database_pattern' => '~test~',
                 'sandbox_suffix' => '_copy',
@@ -107,7 +111,8 @@ class PageAuditSettingsDefinitionBuilderTest extends KernelTestCase
                     ]
                 ]
             ]
-        ]);
+        ];
+        $settings = $this->buildSettings($config);
         $simulation = $settings->simulation;
         [$main, $file, $fixed] = $simulation->databases;
 
@@ -130,18 +135,19 @@ class PageAuditSettingsDefinitionBuilderTest extends KernelTestCase
 
     public function testEmptyDatabasePatternIsNull(): void
     {
-        $settings = $this->buildSettings([
+        $config = [
             'simulation' => [
                 'database_pattern' => ''
             ]
-        ]);
+        ];
+        $settings = $this->buildSettings($config);
 
         $this->assertNull($settings->simulation->databasePattern);
     }
 
     public function testIsolationProfilesAreMapped(): void
     {
-        $settings = $this->buildSettings([
+        $config = [
             'isolation' => [
                 'mode' => 'manual',
                 'services' => [
@@ -158,7 +164,8 @@ class PageAuditSettingsDefinitionBuilderTest extends KernelTestCase
                     ]
                 ]
             ]
-        ]);
+        ];
+        $settings = $this->buildSettings($config);
         $isolation = $settings->isolation;
         $staging = $isolation->findProfile('staging');
         $named = $isolation->findProfile('named');
@@ -176,14 +183,15 @@ class PageAuditSettingsDefinitionBuilderTest extends KernelTestCase
 
     public function testValueMapsKeepPatterns(): void
     {
-        $settings = $this->buildSettings([
+        $config = [
             'heuristics' => [
                 'values' => [
                     'numbers' => ['~^size$~' => '5'],
                     'default_text' => 'Audit'
                 ]
             ]
-        ]);
+        ];
+        $settings = $this->buildSettings($config);
         $values = $settings->heuristics->values;
 
         $this->assertSame(['~^size$~' => '5'], $values->numbers);

@@ -124,11 +124,12 @@ class PageAuditRunTest extends TestCase
 
     public function testIsolationChangesListNonAuto(): void
     {
-        $isolation = new PageAuditIsolationModes([
+        $isolationData = [
             'messenger' => 'drop',
             'http' => 'block',
             'mailer' => 'real'
-        ]);
+        ];
+        $isolation = new PageAuditIsolationModes($isolationData);
         $run = $this->createRun();
         $run->isolation = $isolation;
 

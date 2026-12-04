@@ -19,9 +19,10 @@ class PageAuditRequestInputsTest extends TestCase
 
     public function testNotEmptyWithQuery(): void
     {
-        $query = new PageAuditInputFields([
+        $queryData = [
             'page' => ['1']
-        ]);
+        ];
+        $query = new PageAuditInputFields($queryData);
         $inputs = new PageAuditRequestInputs(query: $query);
 
         $this->assertFalse($inputs->isEmpty());

@@ -35,12 +35,13 @@ class PageAuditParameterResolverTest extends PageAuditKernelTestCase
     {
         $run = $this->createRun();
         $sandboxConnection = $this->sandboxConnection($run);
-        $sandboxConnection->insert('product', [
+        $sandboxProduct = [
             'name' => 'Sandbox product',
             'price' => 4.0,
             'archived' => 0,
             'owner_id' => 1
-        ]);
+        ];
+        $sandboxConnection->insert('product', $sandboxProduct);
 
         $values = $this->parameterResolver->entityValues($run, 'product_show', ['id'], 0);
         $applicationCount = $this->connection()->fetchOne('SELECT COUNT(*) FROM product');

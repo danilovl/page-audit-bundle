@@ -258,9 +258,10 @@ class PageAuditOpenApiProviderTest extends TestCase
         ?HttpClientInterface $httpClient = null,
         ?PageAuditRequester $requester = null
     ): PageAuditOpenApiProvider {
-        $settings = $this->createSettings([
+        $config = [
             'simulation' => ['openapi' => $sources]
-        ]);
+        ];
+        $settings = $this->createSettings($config);
         $emptyRoutes = new RouteCollection;
 
         return new PageAuditOpenApiProvider(

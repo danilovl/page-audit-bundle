@@ -4,8 +4,8 @@ namespace Danilovl\PageAuditBundle\Encoder;
 
 use Danilovl\PageAuditBundle\DTO\PageAuditSettings;
 use Throwable;
-use Twig\Environment;
 use Twig\{
+    Environment,
     TwigFilter,
     TwigFunction
 };

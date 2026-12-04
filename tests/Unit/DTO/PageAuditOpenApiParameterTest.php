@@ -11,7 +11,7 @@ class PageAuditOpenApiParameterTest extends TestCase
 {
     public function testFromArrayReadsFields(): void
     {
-        $parameter = PageAuditOpenApiParameter::fromArray([
+        $parameterData = [
             'name' => 'currency',
             'in' => 'query',
             'required' => true,
@@ -26,7 +26,8 @@ class PageAuditOpenApiParameterTest extends TestCase
                     true
                 ]
             ]
-        ]);
+        ];
+        $parameter = PageAuditOpenApiParameter::fromArray($parameterData);
 
         $this->assertSame('currency', $parameter->name);
         $this->assertSame('query', $parameter->in);
@@ -39,11 +40,12 @@ class PageAuditOpenApiParameterTest extends TestCase
 
     public function testFromArrayWithInvalidValues(): void
     {
-        $parameter = PageAuditOpenApiParameter::fromArray([
+        $parameterData = [
             'name' => 5,
             'required' => 'yes',
             'schema' => 'string'
-        ]);
+        ];
+        $parameter = PageAuditOpenApiParameter::fromArray($parameterData);
 
         $this->assertSame('', $parameter->name);
         $this->assertSame('', $parameter->in);

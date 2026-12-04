@@ -31,11 +31,12 @@ class PageAuditAwsConfiguratorTest extends KernelTestCase
         $collector = PageAuditCollectorFactory::active();
         $client = $this->createClient($collector);
 
-        $result = $client->putObject([
+        $putArguments = [
             'Bucket' => 'media',
             'Key' => 'photos/1.jpg',
             'Body' => 'image'
-        ]);
+        ];
+        $result = $client->putObject($putArguments);
 
         $this->assertSame([], $result->toArray());
         $this->assertCount(1, $this->mockHandler);
@@ -49,10 +50,11 @@ class PageAuditAwsConfiguratorTest extends KernelTestCase
         $client = $this->createClient($collector);
 
         try {
-            $client->deleteObject([
+            $deleteArguments = [
                 'Bucket' => 'media',
                 'Key' => 'photos/1.jpg'
-            ]);
+            ];
+            $client->deleteObject($deleteArguments);
             $this->fail('The write was not blocked.');
         } catch (RuntimeException $exception) {
             $this->assertSame('AWS write commands are blocked during the page audit: DeleteObject', $exception->getMessage());
@@ -96,11 +98,12 @@ class PageAuditAwsConfiguratorTest extends KernelTestCase
         $collector = PageAuditCollectorFactory::active($isolation);
         $client = $this->createClient($collector);
 
-        $client->putObject([
+        $putArguments = [
             'Bucket' => 'media',
             'Key' => 'photos/1.jpg',
             'Body' => 'image'
-        ]);
+        ];
+        $client->putObject($putArguments);
 
         $lastRequest = $this->mockHandler->getLastRequest();
         $this->assertNotNull($lastRequest);
@@ -114,10 +117,11 @@ class PageAuditAwsConfiguratorTest extends KernelTestCase
     {
         $client = $this->createClient(new PageAuditCollector);
 
-        $client->getObject([
+        $getArguments = [
             'Bucket' => 'media',
             'Key' => 'photos/1.jpg'
-        ]);
+        ];
+        $client->getObject($getArguments);
 
         $lastRequest = $this->mockHandler->getLastRequest();
         $this->assertNotNull($lastRequest);
@@ -132,11 +136,12 @@ class PageAuditAwsConfiguratorTest extends KernelTestCase
         $configurator = $this->createConfigurator($collector);
         $configurator->configure($client);
 
-        $client->putObject([
+        $putArguments = [
             'Bucket' => 'media',
             'Key' => 'a.txt',
             'Body' => 'a'
-        ]);
+        ];
+        $client->putObject($putArguments);
 
         $effects = $collector->finish(null, null)->simulatedEffects;
         $this->assertCount(1, $effects);
@@ -154,7 +159,7 @@ class PageAuditAwsConfiguratorTest extends KernelTestCase
     {
         $result = new Result(['Source' => 'real']);
         $this->mockHandler->append($result);
-        $client = new S3Client([
+        $clientConfig = [
             'region' => 'eu-central-1',
             'version' => 'latest',
             'credentials' => [
@@ -162,7 +167,8 @@ class PageAuditAwsConfiguratorTest extends KernelTestCase
                 'secret' => 'secret'
             ],
             'handler' => $this->mockHandler
-        ]);
+        ];
+        $client = new S3Client($clientConfig);
         $configurator = $this->createConfigurator($collector);
         $configurator->configure($client);
 

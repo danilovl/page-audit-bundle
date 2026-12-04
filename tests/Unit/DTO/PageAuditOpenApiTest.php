@@ -96,7 +96,7 @@ class PageAuditOpenApiTest extends TestCase
 
     private function createOpenApi(): PageAuditOpenApi
     {
-        return PageAuditOpenApi::fromArray([
+        $data = [
             'paths' => [
                 '/api/products' => [
                     'summary' => 'Products',
@@ -140,6 +140,8 @@ class PageAuditOpenApiTest extends TestCase
                     ]
                 ]
             ]
-        ]);
+        ];
+
+        return PageAuditOpenApi::fromArray($data);
     }
 }

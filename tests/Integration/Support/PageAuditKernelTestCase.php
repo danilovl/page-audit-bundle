@@ -217,32 +217,36 @@ abstract class PageAuditKernelTestCase extends KernelTestCase
     private function seed(): void
     {
         $connection = $this->connection();
-        $connection->insert('app_user', [
+        $adminUser = [
             'email' => self::ADMIN_EMAIL,
             'password' => 'hash',
             'roles' => '["ROLE_ADMIN"]'
-        ]);
-        $connection->insert('app_user', [
+        ];
+        $connection->insert('app_user', $adminUser);
+        $otherUser = [
             'email' => self::OTHER_EMAIL,
             'password' => 'hash',
             'roles' => '[]'
-        ]);
+        ];
+        $connection->insert('app_user', $otherUser);
         $connection->insert('category', ['name' => 'Food']);
         $connection->insert('category', ['name' => 'Drinks']);
-        $connection->insert('product', [
+        $appleProduct = [
             'name' => 'Apple',
             'price' => 1.5,
             'archived' => 0,
             'category_id' => 1,
             'owner_id' => 1
-        ]);
-        $connection->insert('product', [
+        ];
+        $connection->insert('product', $appleProduct);
+        $waterProduct = [
             'name' => 'Water',
             'price' => 0.8,
             'archived' => 0,
             'category_id' => 2,
             'owner_id' => 2
-        ]);
+        ];
+        $connection->insert('product', $waterProduct);
     }
 
     private function clearCache(): void
