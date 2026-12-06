@@ -1,3 +1,8 @@
+[![phpunit](https://github.com/danilovl/page-audit-bundle/actions/workflows/phpunit.yml/badge.svg)](https://github.com/danilovl/page-audit-bundle/actions/workflows/phpunit.yml)
+[![downloads](https://img.shields.io/packagist/dt/danilovl/page-audit-bundle)](https://packagist.org/packages/danilovl/page-audit-bundle)
+[![latest Stable Version](https://img.shields.io/packagist/v/danilovl/page-audit-bundle)](https://packagist.org/packages/danilovl/page-audit-bundle)
+[![license](https://img.shields.io/packagist/l/danilovl/page-audit-bundle)](https://packagist.org/packages/danilovl/page-audit-bundle)
+
 # PageAuditBundle
 
 Opens every page, form and API endpoint of a Symfony application as a chosen user on a **copy of the database** and builds a report like the profiler, but for all pages at once: full time, TTFB, server time (bootstrap / routing and security / controller), SQL (count, time, N+1, slowest query), memory, response size, HTML size and external HTTP calls.
