@@ -16,7 +16,7 @@
         "php": "^8.5",
         "ext-dom": "*",
         "ext-zlib": "*",
-        "doctrine/dbal": "^4.0",
+        "doctrine/dbal": "^4.3",
         "doctrine/doctrine-bundle": "^3.0",
         "doctrine/orm": "^3.0",
         "symfony/asset": "^8.0",

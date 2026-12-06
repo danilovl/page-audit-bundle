@@ -258,12 +258,13 @@ class PageAuditUserLocator
 
         $selects = [];
         foreach ($columns as $alias => $column) {
-            $quotedColumn = $connection->quoteIdentifier($column);
+            $quotedColumn = $connection->quoteSingleIdentifier($column);
             $selects[] = $quotedColumn . ' AS ' . $alias;
         }
 
-        $table = $connection->quoteIdentifier($metadata->getTableName());
-        $sql = 'SELECT ' . implode(', ', $selects) . ' FROM ' . $table . ' ORDER BY ' . $connection->quoteIdentifier($columns['id']);
+        $table = $this->quoteQualifiedIdentifier($connection, $metadata->getTableName());
+        $quotedIdColumn = $connection->quoteSingleIdentifier($columns['id']);
+        $sql = 'SELECT ' . implode(', ', $selects) . ' FROM ' . $table . ' ORDER BY ' . $quotedIdColumn;
         $sql = $connection->getDatabasePlatform()->modifyLimitQuery($sql, self::USER_LIMIT);
         $rows = $connection->fetchAllAssociative($sql);
         $result = [];
@@ -277,6 +278,14 @@ class PageAuditUserLocator
         }
 
         return $result;
+    }
+
+    private function quoteQualifiedIdentifier(Connection $connection, string $identifier): string
+    {
+        $parts = explode('.', $identifier);
+        $quotedParts = array_map($connection->quoteSingleIdentifier(...), $parts);
+
+        return implode('.', $quotedParts);
     }
 
     private function stringValue(mixed $value): ?string
@@ -306,8 +315,8 @@ class PageAuditUserLocator
                 }
 
                 $seen[$key] = true;
-                $quotedColumn = $connection->quoteIdentifier($reference->column);
-                $quotedTable = $connection->quoteIdentifier($reference->table);
+                $quotedColumn = $connection->quoteSingleIdentifier($reference->column);
+                $quotedTable = $this->quoteQualifiedIdentifier($connection, $reference->table);
                 $sql = 'SELECT ' . $quotedColumn . ' AS user_id, COUNT(*) AS total FROM ' . $quotedTable . ' WHERE ' . $quotedColumn . ' IS NOT NULL GROUP BY ' . $quotedColumn;
 
                 try {
